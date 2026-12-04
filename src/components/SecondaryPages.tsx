@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Check,
+  RotateCcw,
 } from 'lucide-react';
 import {
   ALL_ACCESS_PRICE,
@@ -70,16 +71,18 @@ export const AllAccessPage: React.FC<{
   return (
     <div className="pb-20">
       <section className="py-16 sm:py-22 max-w-[1200px] mx-auto px-4 sm:px-6">
-        <div className="max-w-[720px] space-y-5">
-          <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#2383E2]">
-            Own The Entire Studio · Pay Once, Never Again
+        <div className="max-w-[740px] space-y-5">
+          <p className="text-[13.5px] font-semibold text-[#2383E2]">
+            Every paid workspace · One payment
           </p>
-          <h1 className="font-display text-[clamp(32px,4.5vw,50px)] font-bold tracking-[-0.03em] leading-[1.08] text-[#37352F] text-balance">
+          <h1 className="font-display text-[clamp(36px,4.8vw,54px)] font-semibold tracking-[-0.028em] leading-[1.06] text-[#37352F] text-balance">
             All Access{' '}
-            <span className="font-editorial italic font-medium">Bundle</span>
+            <span className="font-editorial italic font-medium text-[#2383E2]">
+              Bundle
+            </span>
           </h1>
-          <p className="text-[17.5px] text-[#52504A] leading-[1.6]">
-            Why buy piece by piece when you can own the whole studio? Keep all {stats.proCount} PRO Notion systems (${stats.individualTotal} bought separately) plus every future release we ever ship—for one {formatPrice(ALL_ACCESS_PRICE)} payment.
+          <p className="text-[17.5px] sm:text-[18.5px] text-[#52504A] leading-[1.6]">
+            Get all {stats.proCount} paid Notion workspaces (${stats.individualTotal} bought separately) plus every future release we ship, for one {formatPrice(ALL_ACCESS_PRICE)} payment.
           </p>
           <div className="pt-2 flex flex-wrap items-center gap-4">
             <motion.button
@@ -103,11 +106,11 @@ export const AllAccessPage: React.FC<{
               }
               className="btn-motion-primary h-12 px-6 rounded-[10px] bg-[#37352F] hover:bg-[#2F2D28] text-white text-[15px] font-semibold inline-flex items-center gap-2 cursor-pointer"
             >
-              <span>Claim All Access — {formatPrice(ALL_ACCESS_PRICE)}</span>
+              <span>Get All Access — {formatPrice(ALL_ACCESS_PRICE)}</span>
               <ArrowRight className="w-4 h-4 btn-arrow-slide" />
             </motion.button>
             <span className="text-[14px] font-medium text-[#0F7B6C] tabular-nums">
-              You save ${stats.savings} vs buying separately · Works on Notion Free
+              Save ${stats.savings} vs buying separately · Works on Notion Free
             </span>
           </div>
         </div>
@@ -116,7 +119,7 @@ export const AllAccessPage: React.FC<{
         <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 rounded-[14px] border border-[#E9E9E7] bg-[#FAF9F6] divide-y sm:divide-y-0 sm:divide-x divide-[#E9E9E7]">
           <div className="px-6 py-4 space-y-0.5">
             <p className="text-[12px] font-mono uppercase tracking-[0.06em] text-[#6E6D68]">
-              Included Systems
+              Included Workspaces
             </p>
             <p className="text-[20px] font-bold text-[#37352F] tabular-nums">
               {stats.proCount} PRO Templates
@@ -151,21 +154,24 @@ export const AllAccessPage: React.FC<{
           ))}
         </div>
       </section>
-      <PromoBanner />
+      <PromoBanner onNavigate={onNavigate} />
     </div>
   );
 };
+
+const DEFAULT_DEMO_ITEMS = [
+  'Review morning Second Brain dashboard',
+  'Complete 60-minute deep work block',
+  'Log daily workout & hydration streak',
+];
 
 export const AppsPage: React.FC<{
   slug?: string;
   onNavigate: (path: string) => void;
 }> = ({ slug, onNavigate }) => {
   const [demoInput, setDemoInput] = useState('');
-  const [demoItems, setDemoItems] = useState<string[]>([
-    'Review morning Second Brain dashboard',
-    'Complete 60-minute deep work block',
-    'Log daily workout & hydration streak',
-  ]);
+  const [demoItems, setDemoItems] = useState<string[]>(DEFAULT_DEMO_ITEMS);
+  const [completedCount, setCompletedCount] = useState(0);
 
   if (slug) {
     const app = APPS.find((a) => a.slug === slug) || APPS[0];
@@ -189,10 +195,10 @@ export const AppsPage: React.FC<{
               </span>
             </div>
             <div className="space-y-2">
-              <h1 className="text-[clamp(32px,4.5vw,48px)] font-semibold tracking-[-0.03em] leading-[1.1] text-[#37352F]">
+              <h1 className="font-display text-[clamp(34px,4.5vw,48px)] font-semibold tracking-[-0.028em] leading-[1.08] text-[#37352F]">
                 {app.name}
               </h1>
-              <p className="text-[20px] text-[#52504A]">{app.tagline}</p>
+              <p className="text-[19px] text-[#52504A]">{app.tagline}</p>
             </div>
             <p className="text-[16px] text-[#52504A] leading-[1.6]">
               {app.description}
@@ -233,7 +239,9 @@ export const AppsPage: React.FC<{
               <span className="text-[13px] font-semibold text-[#37352F]">
                 {app.name} — Interactive Preview
               </span>
-              <span className="text-[12px] text-[#6E6D68]">Synced with Notion</span>
+              <span className="text-[12px] font-mono text-[#6E6D68] tabular-nums">
+                {demoItems.length} open · {completedCount} done
+              </span>
             </div>
 
             <form
@@ -252,7 +260,7 @@ export const AppsPage: React.FC<{
                 onChange={(e) => setDemoInput(e.target.value)}
                 placeholder={`Add entry to ${app.name}...`}
                 aria-label={`Add entry to ${app.name}`}
-                className="flex-1 h-10 px-3 rounded-[8px] bg-white border border-[#D3D1CB] text-[14px] text-[#37352F] placeholder:text-[#9B9A97]"
+                className="flex-1 h-10 px-3 rounded-[8px] bg-white border border-[#D3D1CB] text-[14px] text-[#37352F] placeholder:text-[#9B9A97] focus:outline-none focus:border-[#37352F]"
               />
               <button
                 type="submit"
@@ -262,25 +270,49 @@ export const AppsPage: React.FC<{
               </button>
             </form>
 
-            <ul className="space-y-2">
-              {demoItems.map((entry, idx) => (
-                <li
-                  key={`${entry}-${idx}`}
-                  className="p-3 rounded-[8px] bg-white border border-[#E9E9E7] flex items-center justify-between text-[14px] text-[#37352F]"
+            {demoItems.length === 0 ? (
+              <div className="p-6 rounded-[10px] bg-white border border-dashed border-[#D3D1CB] text-center space-y-2.5">
+                <p className="text-[14px] font-semibold text-[#37352F]">
+                  All clear — inbox zero.
+                </p>
+                <p className="text-[13px] text-[#6E6D68]">
+                  Add a new entry above or restore the sample items to keep testing.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDemoItems(DEFAULT_DEMO_ITEMS);
+                    setCompletedCount(0);
+                  }}
+                  className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#2383E2] hover:underline cursor-pointer"
                 >
-                  <span>{entry}</span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setDemoItems(demoItems.filter((_, i) => i !== idx))
-                    }
-                    className="text-[12px] text-[#6E6D68] hover:text-[#37352F] cursor-pointer"
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Restore sample items</span>
+                </button>
+              </div>
+            ) : (
+              <ul className="space-y-2">
+                {demoItems.map((entry, idx) => (
+                  <li
+                    key={`${entry}-${idx}`}
+                    className="p-3 rounded-[8px] bg-white border border-[#E9E9E7] flex items-center justify-between gap-3 text-[14px] text-[#37352F]"
                   >
-                    Done
-                  </button>
-                </li>
-              ))}
-            </ul>
+                    <span className="min-w-0 break-words">{entry}</span>
+                    <button
+                      type="button"
+                      aria-label={`Mark "${entry}" done`}
+                      onClick={() => {
+                        setDemoItems(demoItems.filter((_, i) => i !== idx));
+                        setCompletedCount((c) => c + 1);
+                      }}
+                      className="text-[12px] font-medium text-[#0F7B6C] hover:text-[#37352F] shrink-0 cursor-pointer"
+                    >
+                      Done
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
 
@@ -301,12 +333,18 @@ export const AppsPage: React.FC<{
 
   return (
     <div className="py-16 sm:py-24 max-w-[1200px] mx-auto px-4 sm:px-6 space-y-12">
-      <div className="space-y-3 max-w-[600px]">
-        <h1 className="text-[clamp(32px,4.5vw,44px)] font-semibold tracking-[-0.03em] leading-[1.1] text-[#37352F]">
-          Apps by Resonance
+      <div className="space-y-3 max-w-[640px]">
+        <p className="text-[13.5px] font-semibold text-[#2383E2]">
+          Companion tools · Built to pair with Notion
+        </p>
+        <h1 className="font-display text-[clamp(34px,4.5vw,48px)] font-semibold tracking-[-0.028em] leading-[1.08] text-[#37352F]">
+          Apps by{' '}
+          <span className="font-editorial italic font-medium text-[#2383E2]">
+            Resonance
+          </span>
         </h1>
-        <p className="text-[18px] text-[#52504A] leading-[1.55]">
-          Get things done with apps designed with simplicity in mind.
+        <p className="text-[17.5px] text-[#52504A] leading-[1.58]">
+          Small, single-purpose companion tools that stay out of your way and sync cleanly to your Notion pages.
         </p>
       </div>
 
@@ -329,60 +367,93 @@ export const BlogPage: React.FC<{
   slug?: string;
   onNavigate: (path: string) => void;
 }> = ({ slug, onNavigate }) => {
+  const [readProgress, setReadProgress] = useState(0);
+
+  useEffect(() => {
+    if (!slug) return;
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      setReadProgress(Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [slug]);
+
   if (slug) {
     const post = BLOG_POSTS.find((p) => p.slug === slug) || BLOG_POSTS[0];
     return (
-      <article className="py-16 sm:py-24 max-w-[720px] mx-auto px-4 sm:px-6 space-y-8">
-        <button
-          type="button"
-          onClick={() => onNavigate('/blog')}
-          className="inline-flex items-center gap-2 text-[14px] font-medium text-[#6E6D68] hover:text-[#37352F] cursor-pointer"
+      <>
+        <div
+          aria-hidden="true"
+          className="fixed top-16 left-0 right-0 h-[3px] bg-[#EFEFED] z-40"
         >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to Blog</span>
-        </button>
-
-        <header className="space-y-3 border-b border-[#E9E9E7] pb-8">
-          <div className="flex items-center gap-2 text-[13px] text-[#6E6D68]">
-            <span>{post.category}</span>
-            <span>·</span>
-            <span>{post.date}</span>
-            <span>·</span>
-            <span>{post.readTime}</span>
-          </div>
-          <h1 className="text-[clamp(30px,4vw,42px)] font-semibold tracking-[-0.03em] leading-[1.12] text-[#37352F]">
-            {post.title}
-          </h1>
-        </header>
-
-        <div className="space-y-6 text-[18px] text-[#52504A] leading-[1.7]">
-          {post.paragraphs.map((p, idx) => (
-            <p key={idx}>{p}</p>
-          ))}
+          <div
+            style={{ width: `${readProgress}%` }}
+            className="h-full bg-[#2383E2] transition-[width] duration-75"
+          />
         </div>
+        <article className="py-16 sm:py-24 max-w-[720px] mx-auto px-4 sm:px-6 space-y-8">
+          <button
+            type="button"
+            onClick={() => onNavigate('/blog')}
+            className="inline-flex items-center gap-2 text-[14px] font-medium text-[#6E6D68] hover:text-[#37352F] cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to Blog</span>
+          </button>
 
-        <div className="p-6 rounded-[16px] bg-[#F7F6F3] border border-[#E9E9E7] space-y-3">
-          <h2 className="text-[15px] font-semibold text-[#37352F]">Key Takeaways</h2>
-          <ul className="space-y-2 text-[15px] text-[#52504A]">
-            {post.takeaways.map((item) => (
-              <li key={item} className="flex items-start gap-2.5">
-                <Check className="w-4 h-4 text-[#0F7B6C] shrink-0 mt-1" />
-                <span>{item}</span>
-              </li>
+          <header className="space-y-3 border-b border-[#E9E9E7] pb-8">
+            <div className="flex items-center gap-2 text-[13px] font-mono text-[#6E6D68]">
+              <span>{post.category}</span>
+              <span>·</span>
+              <span>{post.date}</span>
+              <span>·</span>
+              <span>{post.readTime}</span>
+            </div>
+            <h1 className="font-display text-[clamp(30px,4vw,44px)] font-semibold tracking-[-0.028em] leading-[1.1] text-[#37352F]">
+              {post.title}
+            </h1>
+          </header>
+
+          <div className="space-y-6 text-[17.5px] text-[#52504A] leading-[1.72]">
+            {post.paragraphs.map((p, idx) => (
+              <p key={idx}>{p}</p>
             ))}
-          </ul>
-        </div>
-      </article>
+          </div>
+
+          <div className="p-6 rounded-[16px] bg-[#F7F6F3] border border-[#E9E9E7] space-y-3">
+            <h2 className="font-display text-[19px] font-semibold text-[#37352F]">
+              Key Takeaways
+            </h2>
+            <ul className="space-y-2 text-[15px] text-[#52504A]">
+              {post.takeaways.map((item) => (
+                <li key={item} className="flex items-start gap-2.5">
+                  <Check className="w-4 h-4 text-[#0F7B6C] shrink-0 mt-1" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </article>
+      </>
     );
   }
 
   return (
-    <div className="py-16 sm:py-24 max-w-[720px] mx-auto px-4 sm:px-6 space-y-12">
+    <div className="py-16 sm:py-24 max-w-[760px] mx-auto px-4 sm:px-6 space-y-12">
       <div className="space-y-3">
-        <h1 className="text-[clamp(32px,4.5vw,44px)] font-semibold tracking-[-0.03em] leading-[1.1] text-[#37352F]">
-          Blog & Digital Minimalism
+        <p className="text-[13.5px] font-semibold text-[#2383E2]">
+          Field notes &amp; practical guides
+        </p>
+        <h1 className="font-display text-[clamp(34px,4.5vw,48px)] font-semibold tracking-[-0.028em] leading-[1.08] text-[#37352F]">
+          Blog &amp; Digital{' '}
+          <span className="font-editorial italic font-medium text-[#2383E2]">
+            Minimalism
+          </span>
         </h1>
-        <p className="text-[18px] text-[#52504A] leading-[1.55]">
+        <p className="text-[17.5px] text-[#52504A] leading-[1.58]">
           Essays and practical guides on Notion systems, intentional workflows, and minimalist tools.
         </p>
       </div>
@@ -396,19 +467,22 @@ export const BlogPage: React.FC<{
               e.preventDefault();
               onNavigate(`/blog/${post.slug}`);
             }}
-            className="block py-8 group space-y-2.5"
+            className="block py-8 group space-y-2.5 transition-colors"
           >
-            <div className="flex items-center gap-2 text-[13px] text-[#6E6D68]">
-              <span>{post.category}</span>
-              <span>·</span>
-              <span>{post.date}</span>
-              <span>·</span>
-              <span>{post.readTime}</span>
+            <div className="flex items-center justify-between gap-2 text-[12.5px] font-mono text-[#6E6D68]">
+              <div className="flex items-center gap-2">
+                <span>{post.category}</span>
+                <span>·</span>
+                <span>{post.date}</span>
+                <span>·</span>
+                <span>{post.readTime}</span>
+              </div>
+              <ArrowUpRight className="w-4 h-4 text-[#9B9A97] group-hover:text-[#2383E2] transition-all duration-180 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 shrink-0" />
             </div>
-            <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-[#37352F] group-hover:underline">
+            <h2 className="font-display text-[23px] sm:text-[25px] font-semibold tracking-[-0.022em] leading-[1.2] text-[#37352F] group-hover:text-[#2383E2] transition-colors">
               {post.title}
             </h2>
-            <p className="text-[16px] text-[#52504A] leading-[1.6]">{post.excerpt}</p>
+            <p className="text-[15.5px] text-[#52504A] leading-[1.62]">{post.excerpt}</p>
           </a>
         ))}
       </div>
@@ -422,7 +496,7 @@ export const StaticInfoPage: React.FC<{
   if (page === 'about') {
     return (
       <div className="py-16 sm:py-24 max-w-[720px] mx-auto px-4 sm:px-6 space-y-6">
-        <h1 className="text-[clamp(32px,4.5vw,44px)] font-semibold tracking-[-0.03em] leading-[1.1] text-[#37352F]">
+        <h1 className="font-display text-[clamp(34px,4.5vw,46px)] font-semibold tracking-[-0.028em] leading-[1.08] text-[#37352F]">
           About Resonance
         </h1>
         <div className="space-y-5 text-[16px] text-[#52504A] leading-[1.7]">
@@ -448,8 +522,8 @@ export const StaticInfoPage: React.FC<{
     return (
       <div className="py-16 sm:py-24 max-w-[720px] mx-auto px-4 sm:px-6 space-y-10">
         <div className="space-y-2">
-          <h1 className="text-[clamp(32px,4.5vw,44px)] font-semibold tracking-[-0.03em] leading-[1.1] text-[#37352F]">
-            Updates & Changelog
+          <h1 className="font-display text-[clamp(34px,4.5vw,46px)] font-semibold tracking-[-0.028em] leading-[1.08] text-[#37352F]">
+            Updates &amp; Changelog
           </h1>
           <p className="text-[16px] text-[#52504A]">
             All template improvements and new releases shipped in 2026.
@@ -459,12 +533,14 @@ export const StaticInfoPage: React.FC<{
         <div className="divide-y divide-[#E9E9E7] border-y border-[#E9E9E7]">
           {UPDATES_LIST.map((u) => (
             <div key={u.version} className="py-8 space-y-3">
-              <div className="flex items-center gap-2 text-[13px] text-[#6E6D68] tabular-nums">
+              <div className="flex items-center gap-2 text-[13px] font-mono text-[#6E6D68] tabular-nums">
                 <span className="font-semibold text-[#37352F]">v{u.version}</span>
                 <span>·</span>
                 <span>{u.date}</span>
               </div>
-              <h2 className="text-[20px] font-semibold text-[#37352F]">{u.title}</h2>
+              <h2 className="font-display text-[22px] font-semibold tracking-[-0.02em] text-[#37352F]">
+                {u.title}
+              </h2>
               <ul className="space-y-2 text-[15px] text-[#52504A] list-disc pl-5">
                 {u.changes.map((c) => (
                   <li key={c}>{c}</li>
@@ -479,24 +555,24 @@ export const StaticInfoPage: React.FC<{
 
   return (
     <div className="py-16 sm:py-24 max-w-[720px] mx-auto px-4 sm:px-6 space-y-8">
-      <h1 className="text-[clamp(32px,4.5vw,44px)] font-semibold tracking-[-0.03em] leading-[1.1] text-[#37352F]">
+      <h1 className="font-display text-[clamp(34px,4.5vw,46px)] font-semibold tracking-[-0.028em] leading-[1.08] text-[#37352F]">
         Privacy Policy
       </h1>
       <div className="space-y-6 text-[15px] text-[#52504A] leading-[1.7]">
         <section className="space-y-2">
-          <h2 className="text-[18px] font-semibold text-[#37352F]">1. Data Collected</h2>
+          <h2 className="font-display text-[20px] font-semibold text-[#37352F]">1. Data Collected</h2>
           <p>
             We collect only the email address and billing details necessary to deliver your Notion template duplication links, generate license receipts, and provide access to your customer library.
           </p>
         </section>
         <section className="space-y-2">
-          <h2 className="text-[18px] font-semibold text-[#37352F]">2. Payments & Security</h2>
+          <h2 className="font-display text-[20px] font-semibold text-[#37352F]">2. Payments &amp; Security</h2>
           <p>
             All payments are processed securely by Stripe and Lemon Squeezy. Resonance never stores raw payment card numbers on our servers.
           </p>
         </section>
         <section className="space-y-2">
-          <h2 className="text-[18px] font-semibold text-[#37352F]">3. Contact</h2>
+          <h2 className="font-display text-[20px] font-semibold text-[#37352F]">3. Contact</h2>
           <p>
             For data export or deletion requests, email{' '}
             <a href="mailto:privacy@resonance.co" className="text-[#37352F] underline">
@@ -544,7 +620,7 @@ export const AuthPage: React.FC<{
             <div className="w-10 h-10 rounded-full bg-[#0F7B6C] text-white flex items-center justify-center mx-auto">
               <Check className="w-5 h-5 stroke-[2.5]" />
             </div>
-            <h1 className="text-[20px] font-semibold text-[#37352F]">
+            <h1 className="font-display text-[22px] font-semibold text-[#37352F]">
               Check your inbox to continue.
             </h1>
             <p className="text-[14px] text-[#52504A]">
@@ -562,7 +638,7 @@ export const AuthPage: React.FC<{
         ) : (
           <>
             <div className="space-y-1.5">
-              <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[#37352F]">
+              <h1 className="font-display text-[26px] font-semibold tracking-[-0.025em] text-[#37352F]">
                 {isSignUp ? 'Create a free account' : 'Sign In'}
               </h1>
               <p className="text-[14px] text-[#52504A]">

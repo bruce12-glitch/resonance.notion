@@ -10,6 +10,12 @@ import studentOsMascotImg from '../assets/images/student_os_mascot_hero_17949335
 import researcherOsMascotImg from '../assets/images/researcher_os_mascot_hero_1794933583291.jpg';
 import nexusOsMascotImg from '../assets/images/nexus_os_mascot_hero_1795351179233.jpg';
 import bookTrackerOsMascotImg from '../assets/images/book_tracker_os_mascot_hero_1795351180939.jpg';
+import projectTrackerMascotImg from '../assets/images/project_tracker_mascot_1796309851054.jpg';
+import crmTemplateMascotImg from '../assets/images/crm_template_mascot_1796309849963.jpg';
+import dopamineMenuMascotImg from '../assets/images/dopamine_menu_mascot_1796309854030.jpg';
+import travelPlannerMascotImg from '../assets/images/travel_planner_mascot_1796309853846.jpg';
+import creatorOsMascotImg from '../assets/images/creator_os_mascot_1796373370438.jpg';
+import startupOsMascotImg from '../assets/images/startup_os_mascot_1796373371634.jpg';
 
 export const UltraHdSvgFilter: React.FC = () => (
   <svg
@@ -102,6 +108,7 @@ export const TemplateCover: React.FC<{
   illustrationUrl?: string;
   cardTint?: string;
   className?: string;
+  heightClass?: string;
 }> = ({
   name,
   slug,
@@ -109,13 +116,23 @@ export const TemplateCover: React.FC<{
   illustrationUrl,
   cardTint = '#F7F6F3',
   className = '',
+  heightClass = 'aspect-[16/10]',
 }) => {
+  const isPaddedMascot =
+    slug === 'project-tracker' ||
+    slug === 'crm-template' ||
+    slug === 'dopamine-menu' ||
+    slug === 'travel-planner';
+
   const isCustomMascot =
     slug === 'freelance-os' ||
     slug === 'student-os' ||
     slug === 'researcher-os' ||
     slug === 'nexus-os' ||
-    slug === 'book-tracker-os';
+    slug === 'book-tracker-os' ||
+    slug === 'creator-os' ||
+    slug === 'startup-os' ||
+    isPaddedMascot;
 
   const resolvedAsset =
     slug === 'freelance-os'
@@ -128,13 +145,29 @@ export const TemplateCover: React.FC<{
       ? nexusOsMascotImg
       : slug === 'book-tracker-os'
       ? bookTrackerOsMascotImg
+      : slug === 'creator-os'
+      ? creatorOsMascotImg
+      : slug === 'startup-os'
+      ? startupOsMascotImg
+      : slug === 'project-tracker'
+      ? projectTrackerMascotImg
+      : slug === 'crm-template'
+      ? crmTemplateMascotImg
+      : slug === 'dopamine-menu'
+      ? dopamineMenuMascotImg
+      : slug === 'travel-planner'
+      ? travelPlannerMascotImg
       : illustrationUrl || CATEGORY_BLUSH_ASSET[category];
 
   return (
     <div
       style={{ backgroundColor: cardTint }}
-      className={`relative aspect-[16/10] w-full border-b border-[#E9E9E7] overflow-hidden select-none flex items-center justify-center ${
-        isCustomMascot ? 'p-3 sm:p-4' : 'p-5 sm:p-7'
+      className={`relative ${heightClass} w-full border-b border-[#E9E9E7] overflow-hidden select-none flex items-center justify-center ${
+        isPaddedMascot
+          ? 'p-2 sm:p-3'
+          : isCustomMascot
+          ? 'p-4 sm:p-5'
+          : 'p-5 sm:p-7'
       } ${className}`}
     >
       <BlushAssetImage
@@ -150,12 +183,28 @@ export const TemplateCover: React.FC<{
             ? 'Nexus OS Core-5 command center mascot illustration'
             : slug === 'book-tracker-os'
             ? 'Book Tracker OS reading library mascot illustration'
+            : slug === 'creator-os'
+            ? 'Creator OS media studio mascot illustration'
+            : slug === 'startup-os'
+            ? 'Startup OS founder command mascot illustration'
+            : slug === 'project-tracker'
+            ? 'Project Tracker Gantt and budget mascot illustration'
+            : slug === 'crm-template'
+            ? 'CRM Template deal pipeline mascot illustration'
+            : slug === 'dopamine-menu'
+            ? 'Dopamine Menu recharge mascot illustration'
+            : slug === 'travel-planner'
+            ? 'Travel Planner boarding pass and compass mascot illustration'
             : `${name} Notion template`
         }
         disableFloat
         className="w-full h-full"
-        imgClassName={`max-w-full max-h-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.04] ${
-          isCustomMascot ? 'scale-[1.08]' : ''
+        imgClassName={`max-w-full max-h-full object-contain transition-transform duration-300 ease-out ${
+          isPaddedMascot
+            ? 'scale-[1.28] group-hover:scale-[1.33]'
+            : isCustomMascot
+            ? 'scale-[1.04] group-hover:scale-[1.08]'
+            : 'group-hover:scale-[1.05]'
         }`}
       />
     </div>

@@ -119,7 +119,7 @@ export const StandardTemplateWorkspace: React.FC<
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
-            <span>Try Live View</span>
+            <span>Live sample</span>
           </button>
           <button
             type="button"
@@ -133,7 +133,7 @@ export const StandardTemplateWorkspace: React.FC<
             }`}
           >
             <Database className="w-3.5 h-3.5" />
-            <span>Inside Structure</span>
+            <span>What&apos;s included</span>
           </button>
         </div>
       </div>
@@ -155,7 +155,7 @@ export const StandardTemplateWorkspace: React.FC<
               className="h-10 px-4 rounded-[9px] bg-[#37352F] hover:bg-[#2F2D28] text-white text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Quick Capture</span>
+              <span>Add row</span>
             </button>
           </form>
 
@@ -244,7 +244,7 @@ export const StandardTemplateWorkspace: React.FC<
               </strong>{' '}
               and{' '}
               <strong className="text-[#37352F] tabular-nums">
-                {template.viewsCount} pre-filtered views
+                {template.viewsCount} ready-to-use views
               </strong>
               .
             </span>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { TEMPLATES } from '../data/catalog';
 import { getTemplateHook } from '../data/templateHooks';
 import { formatPrice } from '../utils/storeLogic';
@@ -16,6 +16,11 @@ import {
   TravelPlannerShowcase,
   TravelTabId,
 } from './TravelPlannerShowcase';
+import { CrmTemplateShowcase, CrmTabId } from './CrmTemplateShowcase';
+import {
+  ProjectTrackerShowcase,
+  ProjectTrackerTabId,
+} from './ProjectTrackerShowcase';
 import {
   FreelanceOsGallery,
   FreelanceStudioFilterId,
@@ -36,12 +41,25 @@ import {
   BookTrackerOsShowcase,
   BookTrackerStudioFilterId,
 } from './BookTrackerOsShowcase';
+import {
+  CreatorOsShowcase,
+  CreatorStudioFilterId,
+} from './CreatorOsShowcase';
+import {
+  StartupOsShowcase,
+  StartupStudioFilterId,
+} from './StartupOsShowcase';
 import freelancerMascotHeroImg from '../assets/images/freelancer_mascot_hero_1794923265472.jpg';
-import freelancerMascotCardImg from '../assets/images/freelancer_mascot_card_1794923266919.jpg';
 import studentOsMascotHeroImg from '../assets/images/student_os_mascot_hero_1794933584495.jpg';
 import researcherOsMascotHeroImg from '../assets/images/researcher_os_mascot_hero_1794933583291.jpg';
 import nexusOsMascotHeroImg from '../assets/images/nexus_os_mascot_hero_1795351179233.jpg';
 import bookTrackerOsMascotHeroImg from '../assets/images/book_tracker_os_mascot_hero_1795351180939.jpg';
+import creatorOsMascotHeroImg from '../assets/images/creator_os_mascot_1796373370438.jpg';
+import startupOsMascotHeroImg from '../assets/images/startup_os_mascot_1796373371634.jpg';
+import projectTrackerMascotHeroImg from '../assets/images/project_tracker_mascot_1796309851054.jpg';
+import crmTemplateMascotHeroImg from '../assets/images/crm_template_mascot_1796309849963.jpg';
+import dopamineMenuMascotHeroImg from '../assets/images/dopamine_menu_mascot_1796309854030.jpg';
+import travelPlannerMascotHeroImg from '../assets/images/travel_planner_mascot_1796309853846.jpg';
 
 const VerifiedBadgeIcon: React.FC<{ className?: string }> = ({
   className = 'w-5 h-5 text-[#2383E2]',
@@ -130,8 +148,15 @@ export const TemplateShowcasePage: React.FC<{
     useState<NexusStudioFilterId>('spine');
   const [bookTrackerViewFilter, setBookTrackerViewFilter] =
     useState<BookTrackerStudioFilterId>('telemetry');
+  const [creatorViewFilter, setCreatorViewFilter] =
+    useState<CreatorStudioFilterId>('pipeline');
+  const [startupViewFilter, setStartupViewFilter] =
+    useState<StartupStudioFilterId>('runway');
   const [dopamineTab, setDopamineTab] = useState<DopamineTabId>('plate');
   const [travelTab, setTravelTab] = useState<TravelTabId>('control-tower');
+  const [crmTab, setCrmTab] = useState<CrmTabId>('dashboard');
+  const [projectTrackerTab, setProjectTrackerTab] =
+    useState<ProjectTrackerTabId>('portfolio');
   const [showStickyBuyBar, setShowStickyBuyBar] = useState(false);
 
   const isFlagshipOs =
@@ -139,10 +164,15 @@ export const TemplateShowcasePage: React.FC<{
     template.slug === 'student-os' ||
     template.slug === 'researcher-os' ||
     template.slug === 'nexus-os' ||
-    template.slug === 'book-tracker-os';
+    template.slug === 'book-tracker-os' ||
+    template.slug === 'creator-os' ||
+    template.slug === 'startup-os';
 
   const isInteractiveSpotlight =
-    template.slug === 'dopamine-menu' || template.slug === 'travel-planner';
+    template.slug === 'project-tracker' ||
+    template.slug === 'dopamine-menu' ||
+    template.slug === 'travel-planner' ||
+    template.slug === 'crm-template';
 
   useEffect(() => {
     setSelectedModuleIndex(0);
@@ -151,8 +181,12 @@ export const TemplateShowcasePage: React.FC<{
     setResearcherViewFilter('synthesis');
     setNexusViewFilter('spine');
     setBookTrackerViewFilter('telemetry');
+    setCreatorViewFilter('pipeline');
+    setStartupViewFilter('runway');
     setDopamineTab('plate');
     setTravelTab('control-tower');
+    setCrmTab('dashboard');
+    setProjectTrackerTab('portfolio');
   }, [template.slug]);
 
   useEffect(() => {
@@ -178,8 +212,6 @@ export const TemplateShowcasePage: React.FC<{
       : template.price > 0
       ? template.price + 20
       : undefined;
-
-  const reviewsCount = 148 + ((template.id * 7) % 90);
 
   const handleOpenBuy = () => {
     onOpenCheckout({
@@ -212,7 +244,7 @@ export const TemplateShowcasePage: React.FC<{
       ];
       setFreelanceViewFilter(mapping[index] || 'hub');
       document
-        .getElementById('freelance-os-studio-views')
+        .getElementById('flagship-workspace-stage')
         ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else if (template.slug === 'student-os') {
       const mapping: StudentStudioFilterId[] = [
@@ -225,7 +257,7 @@ export const TemplateShowcasePage: React.FC<{
       ];
       setStudentViewFilter(mapping[index] || 'hub-career');
       document
-        .getElementById('student-os-studio-views')
+        .getElementById('flagship-workspace-stage')
         ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else if (template.slug === 'researcher-os') {
       const mapping: ResearcherStudioFilterId[] = [
@@ -238,7 +270,7 @@ export const TemplateShowcasePage: React.FC<{
       ];
       setResearcherViewFilter(mapping[index] || 'synthesis');
       document
-        .getElementById('researcher-os-studio-views')
+        .getElementById('flagship-workspace-stage')
         ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else if (template.slug === 'nexus-os') {
       const mapping: NexusStudioFilterId[] = [
@@ -251,7 +283,7 @@ export const TemplateShowcasePage: React.FC<{
       ];
       setNexusViewFilter(mapping[index] || 'spine');
       document
-        .getElementById('nexus-os-studio-views')
+        .getElementById('flagship-workspace-stage')
         ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else if (template.slug === 'book-tracker-os') {
       const mapping: BookTrackerStudioFilterId[] = [
@@ -264,7 +296,33 @@ export const TemplateShowcasePage: React.FC<{
       ];
       setBookTrackerViewFilter(mapping[index] || 'telemetry');
       document
-        .getElementById('book-tracker-os-studio-views')
+        .getElementById('flagship-workspace-stage')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (template.slug === 'creator-os') {
+      const mapping: CreatorStudioFilterId[] = [
+        'hub',
+        'pipeline',
+        'repurpose',
+        'sponsors',
+        'products',
+        'analytics',
+      ];
+      setCreatorViewFilter(mapping[index] || 'pipeline');
+      document
+        .getElementById('flagship-workspace-stage')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (template.slug === 'startup-os') {
+      const mapping: StartupStudioFilterId[] = [
+        'hub',
+        'okrs',
+        'roadmap',
+        'fundraising',
+        'runway',
+        'customers',
+      ];
+      setStartupViewFilter(mapping[index] || 'runway');
+      document
+        .getElementById('flagship-workspace-stage')
         ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else if (template.slug === 'dopamine-menu') {
       const mapping: DopamineTabId[] = [
@@ -290,12 +348,40 @@ export const TemplateShowcasePage: React.FC<{
       document
         .getElementById('standard-preview-stage')
         ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (template.slug === 'crm-template') {
+      const mapping: CrmTabId[] = [
+        'dashboard',
+        'pipeline',
+        'contacts',
+        'activity',
+        'templates',
+        'review',
+      ];
+      setCrmTab(mapping[index] || 'dashboard');
+      document
+        .getElementById('standard-preview-stage')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (template.slug === 'project-tracker') {
+      const mapping: ProjectTrackerTabId[] = [
+        'portfolio',
+        'timeline',
+        'tasks',
+        'risks',
+        'billing',
+        'telemetry',
+      ];
+      setProjectTrackerTab(mapping[index] || 'portfolio');
+      document
+        .getElementById('standard-preview-stage')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else {
       document
         .getElementById('standard-preview-stage')
         ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
+
+  const hasEditorialMascot = isFlagshipOs || isInteractiveSpotlight;
 
   const heroArtSrc =
     template.slug === 'freelance-os'
@@ -308,12 +394,19 @@ export const TemplateShowcasePage: React.FC<{
       ? bookTrackerOsMascotHeroImg
       : template.slug === 'researcher-os'
       ? researcherOsMascotHeroImg
+      : template.slug === 'creator-os'
+      ? creatorOsMascotHeroImg
+      : template.slug === 'startup-os'
+      ? startupOsMascotHeroImg
+      : template.slug === 'project-tracker'
+      ? projectTrackerMascotHeroImg
+      : template.slug === 'crm-template'
+      ? crmTemplateMascotHeroImg
+      : template.slug === 'dopamine-menu'
+      ? dopamineMenuMascotHeroImg
+      : template.slug === 'travel-planner'
+      ? travelPlannerMascotHeroImg
       : template.illustrationUrl;
-
-  const closingArtSrc =
-    template.slug === 'freelance-os'
-      ? freelancerMascotCardImg
-      : heroArtSrc;
 
   const priceAnchorNote =
     template.slug === 'freelance-os'
@@ -324,6 +417,10 @@ export const TemplateShowcasePage: React.FC<{
       ? 'Pay once · Replaces 5 monthly apps'
       : template.slug === 'book-tracker-os'
       ? 'Pay once · Less than two hardcovers'
+      : template.slug === 'creator-os'
+      ? 'Pay once · Pays for itself on 1 sponsor deal'
+      : template.slug === 'startup-os'
+      ? 'Pay once · Replaces 4 team SaaS tools'
       : template.price === 0
       ? 'Free forever · 60-second duplicate'
       : 'Pay once, keep forever · No subscription';
@@ -365,6 +462,8 @@ export const TemplateShowcasePage: React.FC<{
                 className="flex flex-wrap items-center gap-1 p-1 rounded-[10px] bg-white border border-[#E9E9E7]"
               >
                 {[
+                  { slug: 'creator-os', label: 'Creator OS' },
+                  { slug: 'startup-os', label: 'Startup OS' },
                   { slug: 'nexus-os', label: 'Nexus OS' },
                   { slug: 'book-tracker-os', label: 'Book Tracker OS' },
                   { slug: 'freelance-os', label: 'Freelance OS' },
@@ -391,11 +490,13 @@ export const TemplateShowcasePage: React.FC<{
             )}
             {isInteractiveSpotlight && (
               <div
-                aria-label="Switch interactive free template"
+                aria-label="Switch interactive template preview"
                 data-testid="interactive-free-switcher"
                 className="flex flex-wrap items-center gap-1 p-1 rounded-[10px] bg-white border border-[#E9E9E7]"
               >
                 {[
+                  { slug: 'project-tracker', label: 'Project Tracker' },
+                  { slug: 'crm-template', label: 'CRM Template' },
                   { slug: 'dopamine-menu', label: 'Dopamine Menu' },
                   { slug: 'travel-planner', label: 'Travel Planner' },
                 ].map((item) => {
@@ -419,12 +520,12 @@ export const TemplateShowcasePage: React.FC<{
             )}
           </div>
 
-          {/* Balanced 2-Column Hero Split (All 43 Templates) */}
+          {/* Balanced 2-Column Hero Split (All Templates) */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 lg:gap-14 items-center">
             <div className="md:col-span-6 space-y-5">
               <div
                 data-testid="made-for-notion-badge"
-                className="inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.08em] text-[#52504A]"
+                className="inline-flex items-center gap-2 text-[13px] font-mono font-medium text-[#52504A]"
               >
                 <NotionMarkSvg />
                 <span>
@@ -433,48 +534,40 @@ export const TemplateShowcasePage: React.FC<{
                 </span>
               </div>
 
-              <h1 className="font-display text-[clamp(30px,3.6vw,46px)] font-bold tracking-[-0.035em] leading-[1.08] text-[#37352F] text-balance">
+              <h1 className="font-display text-[clamp(34px,4vw,50px)] font-semibold tracking-[-0.028em] leading-[1.07] text-[#37352F] text-balance">
                 {hook.heroHeadline}
               </h1>
 
-              <p className="text-[16px] sm:text-[17px] leading-[1.55] text-[#52504A] max-w-[520px]">
+              <p className="text-[16.5px] sm:text-[17.5px] leading-[1.6] text-[#52504A] max-w-[540px]">
                 {hook.heroLead}
               </p>
 
-              {/* 2-Second Scannable Contrast Box (Loss Aversion -> Immediate Relief) */}
+              {/* Sharp Editorial Psychological Trigger (Clean Hairline Framing) */}
               <div
                 data-testid="template-contrast-box"
-                className="rounded-[12px] bg-white border border-[#E9E9E7] divide-y divide-[#F1F1EF] text-[13.5px] max-w-[520px]"
+                className="border-y border-[#E9E9E7] py-3.5 space-y-2 max-w-[540px]"
               >
-                <div className="px-3.5 py-2.5 flex items-start gap-3">
-                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.05em] text-[#9B9A97] w-16 shrink-0 pt-0.5">
-                    Without
-                  </span>
-                  <p className="text-[#6E6D68] leading-[1.4]">
-                    {hook.painPoint}
-                  </p>
-                </div>
-                <div className="px-3.5 py-2.5 flex items-start gap-3 bg-[#FAF9F6]/70">
-                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.05em] text-[#0F7B6C] w-16 shrink-0 pt-0.5">
-                    With it
-                  </span>
-                  <p className="text-[#37352F] font-medium leading-[1.4]">
-                    {hook.payoff}
-                  </p>
-                </div>
+                <p className="text-[14px] leading-[1.52] text-[#6E6D68]">
+                  <span className="font-semibold text-[#37352F]">The trap:</span>{' '}
+                  {hook.painPoint}
+                </p>
+                <p className="text-[14px] leading-[1.52] text-[#37352F] font-medium">
+                  <span className="font-semibold text-[#0F7B6C]">The fix:</span>{' '}
+                  {hook.payoff}
+                </p>
               </div>
 
               {/* Price + Behavioral Anchor */}
               <div className="flex flex-wrap items-baseline gap-2.5 pt-0.5">
-                <span className="text-[22px] sm:text-[24px] font-bold tracking-[-0.02em] text-[#37352F] tabular-nums">
+                <span className="text-[24px] sm:text-[26px] font-bold tracking-[-0.02em] text-[#37352F] tabular-nums">
                   {template.price === 0 ? 'Free ($0)' : formatPrice(template.price)}
                 </span>
                 {displayCompareAt !== undefined && (
-                  <span className="text-[16px] font-medium text-[#9B9A97] line-through tabular-nums">
+                  <span className="text-[16.5px] font-medium text-[#9B9A97] line-through tabular-nums">
                     {formatPrice(displayCompareAt)}
                   </span>
                 )}
-                <span className="text-[13.5px] font-medium text-[#52504A]">
+                <span className="text-[14px] font-medium text-[#52504A]">
                   {priceAnchorNote}
                 </span>
               </div>
@@ -516,7 +609,7 @@ export const TemplateShowcasePage: React.FC<{
               <div className="flex items-center gap-2 pt-0.5 text-[13.5px] font-medium text-[#6E6D68]">
                 <VerifiedBadgeIcon className="w-4.5 h-4.5 text-[#2383E2] shrink-0" />
                 <span>
-                  4.9/5 ({reviewsCount} ratings) · {hook.buyerSignal}
+                  {hook.buyerSignal} · {hook.setupTime}
                 </span>
               </div>
             </div>
@@ -533,10 +626,10 @@ export const TemplateShowcasePage: React.FC<{
                 }}
                 className="group w-full rounded-[22px] bg-editorial-grid border border-[#E9E9E7] hover:border-[#C7C5BE] p-6 sm:p-10 transition-colors duration-200 flex items-center justify-center min-h-[260px] sm:min-h-[340px] lg:min-h-[390px] overflow-hidden cursor-pointer"
               >
-                {isFlagshipOs ? (
+                {hasEditorialMascot ? (
                   <img
                     src={heroArtSrc}
-                    alt={`${template.name} workspace illustration`}
+                    alt={`${template.name} editorial mascot illustration`}
                     referrerPolicy="no-referrer"
                     className="w-full max-h-[340px] lg:max-h-[370px] object-contain mix-blend-multiply scale-[1.06] transition-transform duration-300 group-hover:scale-[1.10]"
                   />
@@ -552,45 +645,11 @@ export const TemplateShowcasePage: React.FC<{
               </button>
             </div>
           </div>
-
-          {/* Full-Width 3-Column Concrete Proof Strip (Zero Fluff) */}
-          <div
-            data-testid="flagship-value-strip"
-            className="rounded-[14px] bg-white border border-[#E9E9E7] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E9E9E7]"
-          >
-            <div className="px-5 py-3.5 space-y-0.5">
-              <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#6E6D68]">
-                What&apos;s Built In
-              </p>
-              <p className="text-[14.5px] font-bold text-[#37352F] tabular-nums">
-                {hook.insideItems.length} Core Modules · {template.databaseCount}{' '}
-                Databases · {template.viewsCount} Views
-              </p>
-            </div>
-            <div className="px-5 py-3.5 space-y-0.5">
-              <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#6E6D68]">
-                Time To First Use
-              </p>
-              <p className="text-[14.5px] font-bold text-[#37352F]">
-                {hook.setupTime} · Works on Notion Free
-              </p>
-            </div>
-            <div className="px-5 py-3.5 space-y-0.5">
-              <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#6E6D68]">
-                Zero Lock-In
-              </p>
-              <p className="text-[14.5px] font-bold text-[#37352F]">
-                {template.price === 0
-                  ? 'Free Forever · Yours to Customize'
-                  : 'One-Time Payment · Lifetime Updates'}
-              </p>
-            </div>
-          </div>
         </div>
       </section>
 
       {/* =====================================================================
-          2. WHAT'S ACTUALLY INSIDE (SCANNABLE 4-TO-6 ITEM GRID — ZERO ESSAYS)
+          2. WHAT'S ACTUALLY INSIDE (SCANNABLE 4-TO-6 ITEM GRID)
           ===================================================================== */}
       <section
         id="template-closer-look"
@@ -599,17 +658,17 @@ export const TemplateShowcasePage: React.FC<{
       >
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
           <div className="space-y-1.5">
-            <p className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#2383E2]">
-              What&apos;s Inside {template.name}
+            <p className="text-[13.5px] font-semibold text-[#2383E2]">
+              What&apos;s inside {template.name}
             </p>
-            <h2 className="font-display text-[clamp(24px,3.2vw,34px)] font-bold tracking-[-0.03em] leading-[1.12] text-[#37352F]">
-              Everything you get—in plain English.
+            <h2 className="font-display text-[clamp(26px,3.2vw,36px)] font-semibold tracking-[-0.025em] leading-[1.12] text-[#37352F]">
+              Open the hood. Zero filler pages.
             </h2>
           </div>
-          <p className="text-[13.5px] text-[#6E6D68] tabular-nums">
+          <p className="text-[14px] text-[#6E6D68] tabular-nums">
             {isFlagshipOs || isInteractiveSpotlight
-              ? 'Click any module to jump straight to its live view'
-              : `${hook.insideItems.length} core blocks ready out of the box`}
+              ? 'Click any card to jump to the live preview below'
+              : `${hook.insideItems.length} core pages ready to use`}
           </p>
         </div>
 
@@ -661,8 +720,9 @@ export const TemplateShowcasePage: React.FC<{
           ===================================================================== */}
       {template.slug === 'freelance-os' ? (
         <section
+          id="flagship-workspace-stage"
           data-testid="template-cascading-pages"
-          className="py-8 sm:py-12 max-w-[1200px] mx-auto px-4 sm:px-6"
+          className="scroll-mt-24 py-8 sm:py-12 max-w-[1200px] mx-auto px-4 sm:px-6"
         >
           <FreelanceOsGallery
             variant="detail"
@@ -676,8 +736,9 @@ export const TemplateShowcasePage: React.FC<{
         </section>
       ) : template.slug === 'student-os' ? (
         <section
+          id="flagship-workspace-stage"
           data-testid="template-full-specification"
-          className="py-8 sm:py-12 max-w-[1200px] mx-auto px-4 sm:px-6"
+          className="scroll-mt-24 py-8 sm:py-12 max-w-[1200px] mx-auto px-4 sm:px-6"
         >
           <StudentOsShowcase
             activeViewFilter={studentViewFilter}
@@ -690,8 +751,9 @@ export const TemplateShowcasePage: React.FC<{
         </section>
       ) : template.slug === 'researcher-os' ? (
         <section
+          id="flagship-workspace-stage"
           data-testid="template-full-specification"
-          className="py-8 sm:py-12 max-w-[1200px] mx-auto px-4 sm:px-6"
+          className="scroll-mt-24 py-8 sm:py-12 max-w-[1200px] mx-auto px-4 sm:px-6"
         >
           <ResearcherOsShowcase
             activeViewFilter={researcherViewFilter}
@@ -704,8 +766,9 @@ export const TemplateShowcasePage: React.FC<{
         </section>
       ) : template.slug === 'nexus-os' ? (
         <section
+          id="flagship-workspace-stage"
           data-testid="template-full-specification"
-          className="py-8 sm:py-12 max-w-[1200px] mx-auto px-4 sm:px-6"
+          className="scroll-mt-24 py-8 sm:py-12 max-w-[1200px] mx-auto px-4 sm:px-6"
         >
           <NexusOsShowcase
             activeViewFilter={nexusViewFilter}
@@ -718,12 +781,43 @@ export const TemplateShowcasePage: React.FC<{
         </section>
       ) : template.slug === 'book-tracker-os' ? (
         <section
+          id="flagship-workspace-stage"
           data-testid="template-full-specification"
-          className="py-8 sm:py-12 max-w-[1200px] mx-auto px-4 sm:px-6"
+          className="scroll-mt-24 py-8 sm:py-12 max-w-[1200px] mx-auto px-4 sm:px-6"
         >
           <BookTrackerOsShowcase
             activeViewFilter={bookTrackerViewFilter}
             onViewFilterChange={setBookTrackerViewFilter}
+            onOpenBuy={handleOpenBuy}
+            isOwned={isOwned}
+            price={template.price}
+            compareAt={displayCompareAt}
+          />
+        </section>
+      ) : template.slug === 'creator-os' ? (
+        <section
+          id="flagship-workspace-stage"
+          data-testid="template-full-specification"
+          className="scroll-mt-24 py-8 sm:py-12 max-w-[1200px] mx-auto px-4 sm:px-6"
+        >
+          <CreatorOsShowcase
+            activeViewFilter={creatorViewFilter}
+            onViewFilterChange={setCreatorViewFilter}
+            onOpenBuy={handleOpenBuy}
+            isOwned={isOwned}
+            price={template.price}
+            compareAt={displayCompareAt}
+          />
+        </section>
+      ) : template.slug === 'startup-os' ? (
+        <section
+          id="flagship-workspace-stage"
+          data-testid="template-full-specification"
+          className="scroll-mt-24 py-8 sm:py-12 max-w-[1200px] mx-auto px-4 sm:px-6"
+        >
+          <StartupOsShowcase
+            activeViewFilter={startupViewFilter}
+            onViewFilterChange={setStartupViewFilter}
             onOpenBuy={handleOpenBuy}
             isOwned={isOwned}
             price={template.price}
@@ -739,14 +833,14 @@ export const TemplateShowcasePage: React.FC<{
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div className="space-y-1">
               <p className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#6940A5]">
-                Actual Notion Views · Interactive Preview
+                Live Interactive Preview
               </p>
               <h2 className="font-display text-[clamp(22px,2.8vw,30px)] font-bold tracking-[-0.025em] text-[#37352F]">
-                Explore every tab inside Dopamine Menu.
+                Click through Dopamine Menu before you duplicate.
               </h2>
             </div>
-            <p className="text-[13.5px] text-[#6E6D68]">
-              Switch tabs or click any reset card to watch Orders 7d update live.
+            <p className="text-[14px] text-[#6E6D68]">
+              Switch tabs or click any reset card to watch your 7-day log update.
             </p>
           </div>
 
@@ -770,15 +864,15 @@ export const TemplateShowcasePage: React.FC<{
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div className="space-y-1">
-              <p className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#0F7B6C]">
-                Actual Notion Views · Interactive Preview
+              <p className="text-[13.5px] font-semibold text-[#0F7B6C]">
+                Live interactive preview
               </p>
-              <h2 className="font-display text-[clamp(22px,2.8vw,30px)] font-bold tracking-[-0.025em] text-[#37352F]">
-                Explore every tab inside Travel Planner.
+              <h2 className="font-display text-[clamp(24px,2.8vw,32px)] font-semibold tracking-[-0.024em] text-[#37352F]">
+                Click through Travel Planner before you duplicate.
               </h2>
             </div>
-            <p className="text-[13.5px] text-[#6E6D68]">
-              Log expenses, check off bags, or approve permits to watch KPIs update live.
+            <p className="text-[14px] text-[#6E6D68]">
+              Log expenses, check off bags, or approve permits to see totals update.
             </p>
           </div>
 
@@ -794,6 +888,67 @@ export const TemplateShowcasePage: React.FC<{
             }
           />
         </section>
+      ) : template.slug === 'crm-template' ? (
+        <section
+          id="standard-preview-stage"
+          data-testid="template-cascading-pages"
+          className="scroll-mt-24 py-8 sm:py-12 max-w-[1200px] mx-auto px-4 sm:px-6 space-y-5"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div className="space-y-1">
+              <p className="text-[13.5px] font-semibold text-[#2383E2]">
+                Live interactive preview
+              </p>
+              <h2 className="font-display text-[clamp(24px,2.8vw,32px)] font-semibold tracking-[-0.024em] text-[#37352F]">
+                Try the live CRM databases right here.
+              </h2>
+            </div>
+            <p className="text-[14px] text-[#6E6D68]">
+              Move pipeline deals, log touchpoints, or send meeting action items straight to Tasks.
+            </p>
+          </div>
+
+          <CrmTemplateShowcase
+            activeTab={crmTab}
+            onTabChange={setCrmTab}
+            isOwned={isOwned}
+            onOpenBuy={handleOpenBuy}
+            priceLabel={`Get CRM Template — ${formatPrice(template.price)}`}
+          />
+        </section>
+      ) : template.slug === 'project-tracker' ? (
+        <section
+          id="standard-preview-stage"
+          data-testid="template-cascading-pages"
+          className="scroll-mt-24 py-8 sm:py-12 max-w-[1200px] mx-auto px-4 sm:px-6 space-y-5"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div className="space-y-1">
+              <p className="text-[13.5px] font-semibold text-[#0F7B6C]">
+                Live interactive preview
+              </p>
+              <h2 className="font-display text-[clamp(24px,2.8vw,32px)] font-semibold tracking-[-0.024em] text-[#37352F]">
+                Try the live Project Tracker right here.
+              </h2>
+            </div>
+            <p className="text-[14px] text-[#6E6D68]">
+              Complete overdue tasks, review stale risks, log hours, or approve change requests.
+            </p>
+          </div>
+
+          <ProjectTrackerShowcase
+            activeTab={projectTrackerTab}
+            onTabChange={setProjectTrackerTab}
+            onNavigateHome={() => onNavigate('/')}
+            isOwned={isOwned}
+            onOpenBuy={handleOpenBuy}
+            priceLabel={
+              template.price === 0
+                ? 'Duplicate Free'
+                : `Get Project Tracker — ${formatPrice(template.price)}`
+            }
+          />
+        </section>
       ) : (
         <section
           id="standard-preview-stage"
@@ -802,14 +957,14 @@ export const TemplateShowcasePage: React.FC<{
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div className="space-y-1">
-              <p className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#0F7B6C]">
-                Test Drive Before Duplicating
+              <p className="text-[13.5px] font-semibold text-[#0F7B6C]">
+                Live sample
               </p>
-              <h2 className="font-display text-[clamp(22px,2.8vw,30px)] font-bold tracking-[-0.025em] text-[#37352F]">
-                Try {template.name} right here.
+              <h2 className="font-display text-[clamp(24px,2.8vw,32px)] font-semibold tracking-[-0.024em] text-[#37352F]">
+                Try {template.name} before you duplicate.
               </h2>
             </div>
-            <p className="text-[13.5px] text-[#6E6D68]">
+            <p className="text-[14px] text-[#6E6D68]">
               Check off sample items or add your own row below.
             </p>
           </div>
@@ -824,93 +979,57 @@ export const TemplateShowcasePage: React.FC<{
       )}
 
       {/* =====================================================================
-          4. TIGHT CLOSING DECISION CARD (NO REPETITIVE WALLS OF TEXT)
+          4. LEAN CLOSING ACTION BAR (NO REPEATED CHECKLIST OR DUPLICATE ART)
           ===================================================================== */}
-      <section className="py-10 sm:py-14 max-w-[1200px] mx-auto px-4 sm:px-6">
-        <div className="rounded-[20px] bg-[#FAF9F6] border border-[#E9E9E7] p-6 sm:p-9 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 space-y-4">
-            <p className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#2383E2]">
-              Ready In 60 Seconds · {template.version}
+      <section className="py-8 sm:py-12 max-w-[1200px] mx-auto px-4 sm:px-6">
+        <div className="rounded-[18px] bg-[#FAF9F6] border border-[#E9E9E7] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-[640px]">
+            <p className="text-[12.5px] font-mono font-medium text-[#6E6D68]">
+              {template.category} · {template.databaseCount} databases ·{' '}
+              {template.viewsCount} views
             </p>
-            <h3 className="font-display text-[clamp(23px,2.8vw,30px)] font-bold tracking-[-0.025em] text-[#37352F] text-balance">
-              Stop building Notion from scratch. Duplicate {template.name} today.
+            <h3 className="font-display text-[clamp(24px,2.8vw,30px)] font-semibold tracking-[-0.024em] text-[#37352F] text-balance">
+              {template.price === 0
+                ? `Duplicate ${template.name} now—before Monday hits.`
+                : `Pay once for ${template.name}. Keep it forever.`}
             </h3>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-              {hook.insideItems.map((item) => (
-                <li
-                  key={item.name}
-                  className="flex items-start gap-2 text-[13.5px] text-[#37352F] font-medium leading-[1.45]"
-                >
-                  <Check className="w-4 h-4 text-[#2383E2] shrink-0 mt-0.5" />
-                  <span>{item.name}</span>
-                </li>
-              ))}
-              <li className="flex items-start gap-2 text-[13.5px] text-[#52504A] leading-[1.45]">
-                <Check className="w-4 h-4 text-[#0F7B6C] shrink-0 mt-0.5" />
-                <span>Works on Notion Free forever</span>
-              </li>
-              <li className="flex items-start gap-2 text-[13.5px] text-[#52504A] leading-[1.45]">
-                <Check className="w-4 h-4 text-[#0F7B6C] shrink-0 mt-0.5" />
-                <span>
-                  {template.price === 0
-                    ? 'Instant 1-click duplicate link'
-                    : 'Lifetime updates + Circle community'}
-                </span>
-              </li>
-            </ul>
+            <p className="text-[15px] text-[#52504A] leading-[1.55]">
+              {hook.payoff}
+            </p>
           </div>
 
-          <div className="lg:col-span-5 rounded-[16px] bg-white border border-[#E9E9E7] p-5 sm:p-6 space-y-4">
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#6E6D68]">
-                  {template.category}
-                </p>
-                <p className="text-[19px] font-bold text-[#37352F] truncate">
-                  {template.name}
-                </p>
-              </div>
-              <div className="text-right shrink-0">
-                <p className="text-[23px] font-bold text-[#37352F] tabular-nums">
-                  {formatPrice(template.price)}
-                </p>
-                <p className="text-[11.5px] text-[#6E6D68]">
-                  {template.price === 0 ? 'Free forever' : 'One-time payment'}
-                </p>
-              </div>
-            </div>
-
-            <div className="h-36 sm:h-40 border-y border-[#F1F1EF] py-2.5 flex items-center justify-center overflow-hidden">
-              <BlushAssetImage
-                src={closingArtSrc}
-                alt={`${template.name} preview illustration`}
-                disableFloat
-                className="w-full h-full"
-                imgClassName={`max-w-full max-h-full w-auto h-auto object-contain ${
-                  isFlagshipOs ? 'scale-[1.06]' : ''
-                }`}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <button
-                type="button"
-                onClick={handleOpenBuy}
-                className="w-full h-11 px-5 rounded-[10px] bg-[#2383E2] hover:bg-[#1B6EC2] text-white text-[14.5px] font-semibold inline-flex items-center justify-center gap-2 shadow-[0_8px_20px_-6px_rgba(35,131,226,0.45)] cursor-pointer transition-colors"
-              >
-                <span>
-                  {isOwned
-                    ? `Open ${template.name} Delivery`
-                    : template.price === 0
-                    ? `Duplicate ${template.name} Free`
-                    : `Get ${template.name} — ${formatPrice(template.price)}`}
+          <div className="flex flex-col sm:flex-row md:flex-col items-start sm:items-center md:items-end gap-3 shrink-0">
+            <div className="flex items-baseline gap-2 tabular-nums">
+              <span className="text-[26px] font-bold text-[#37352F]">
+                {template.price === 0 ? 'Free' : formatPrice(template.price)}
+              </span>
+              {displayCompareAt !== undefined && (
+                <span className="text-[15.5px] text-[#9B9A97] line-through">
+                  {formatPrice(displayCompareAt)}
                 </span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-              <p className="text-center text-[12px] text-[#6E6D68]">
-                {hook.setupTime} · Instant Notion duplicate link
-              </p>
+              )}
+              <span className="text-[13px] text-[#6E6D68]">
+                {template.price === 0 ? 'Free forever' : 'One-time'}
+              </span>
             </div>
+
+            <button
+              type="button"
+              onClick={handleOpenBuy}
+              className="h-11 px-6 rounded-[10px] bg-[#2383E2] hover:bg-[#1B6EC2] text-white text-[14.5px] font-semibold inline-flex items-center justify-center gap-2 shadow-[0_8px_20px_-6px_rgba(35,131,226,0.45)] cursor-pointer transition-colors whitespace-nowrap"
+            >
+              <span>
+                {isOwned
+                  ? `Open ${template.name}`
+                  : template.price === 0
+                  ? `Duplicate ${template.name} Free`
+                  : `Get ${template.name} — ${formatPrice(template.price)}`}
+              </span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+            <p className="text-[12.5px] text-[#6E6D68]">
+              {hook.setupTime} · Works on Notion Free
+            </p>
           </div>
         </div>
       </section>
@@ -922,11 +1041,11 @@ export const TemplateShowcasePage: React.FC<{
         <section className="pt-6 max-w-[1200px] mx-auto px-4 sm:px-6 border-t border-[#E9E9E7]">
           <div className="flex items-center justify-between mb-7 pt-6">
             <div>
-              <h2 className="text-[22px] font-bold tracking-[-0.02em] text-[#37352F]">
+              <h2 className="font-display text-[26px] font-semibold tracking-[-0.024em] text-[#37352F]">
                 More in {template.category}
               </h2>
               <p className="text-[14px] text-[#6E6D68]">
-                Other Notion systems in this category.
+                Other blind spots worth fixing next.
               </p>
             </div>
             <button

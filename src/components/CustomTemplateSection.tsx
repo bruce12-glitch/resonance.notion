@@ -1,19 +1,19 @@
 import React, { useState } from 'react';
-import { ArrowRight, Check, Compass, Layers, Sparkles } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { validateCustomBrief } from '../utils/storeLogic';
 
 const AUDIENCE_OPTIONS = [
-  'Solo / Personal',
+  'Just for me',
   'Founder / Freelancer',
-  'Team / Agency',
+  'Small team / Agency',
   'Student / Research Lab',
 ] as const;
 
 const DESIGN_STYLES = [
-  'Minimalist Notion DNA',
-  'KPI Charts & Telemetry',
-  'Editorial Clean',
-  'Visual Kanban & Cards',
+  'Clean & minimal',
+  'Charts & numbers',
+  'Calm editorial',
+  'Visual boards',
 ] as const;
 
 export const CustomTemplateSection: React.FC<{ id?: string }> = ({
@@ -53,14 +53,14 @@ export const CustomTemplateSection: React.FC<{ id?: string }> = ({
         {/* Left 6 Columns: Purpose-First Pitch & 3 Concrete Steps */}
         <div className="lg:col-span-6 space-y-6">
           <div className="space-y-3">
-            <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#2383E2]">
-              Custom Notion Builds · Designed Around Your Purpose
+            <p className="text-[13.5px] font-semibold text-[#2383E2]">
+              Custom Notion builds
             </p>
-            <h2 className="font-display text-[clamp(26px,3.4vw,38px)] font-bold tracking-[-0.03em] leading-[1.1] text-[#37352F] text-balance">
-              Need a Notion workspace built from scratch for your exact workflow?
+            <h2 className="font-display text-[clamp(28px,3.4vw,40px)] font-semibold tracking-[-0.025em] leading-[1.1] text-[#37352F] text-balance">
+              Want a workspace built around the way you actually work?
             </h2>
-            <p className="text-[15.5px] text-[#52504A] leading-[1.6] max-w-[540px]">
-              Ready-made templates cover 80% of people. When your team, studio, or personal system has unique rules, we start by understanding the real purpose—then design every database, formula, and view around your requirements.
+            <p className="text-[16px] text-[#52504A] leading-[1.64] max-w-[540px]">
+              Off-the-shelf templates fit most routines. When your team, studio, or research lab has its own rules, we start by listening to what slows your week down, then build only the databases and views you will genuinely open.
             </p>
           </div>
 
@@ -68,21 +68,18 @@ export const CustomTemplateSection: React.FC<{ id?: string }> = ({
             {[
               {
                 step: '01',
-                icon: <Compass className="w-4 h-4 text-[#2383E2]" />,
-                title: 'Start with the purpose, not random blocks',
-                desc: 'We map the decisions you make every day and strip out every database you do not need.',
+                title: 'Start with the friction, not random blocks',
+                desc: 'We map the decisions you make every week and leave out every database that would only create busywork.',
               },
               {
                 step: '02',
-                icon: <Sparkles className="w-4 h-4 text-[#0F7B6C]" />,
-                title: 'Match your visual taste & design requirements',
-                desc: 'Clean Notion typography, custom KPI rollups, charts, and linked views built to feel natural.',
+                title: 'Match how your brain likes to read a page',
+                desc: 'Clean layouts, useful rollups, simple charts, and clear views designed so nothing feels buried.',
               },
               {
                 step: '03',
-                icon: <Layers className="w-4 h-4 text-[#37352F]" />,
-                title: 'Delivered ready to duplicate in 5–7 days',
-                desc: 'Includes linked databases, mobile capture views, and a short walkthrough for your team.',
+                title: 'Ready to duplicate in 5 to 7 days',
+                desc: 'Delivered with linked databases, phone capture views, and a short walkthrough for you or your team.',
               },
             ].map((item) => (
               <div key={item.step} className="py-4 flex items-start gap-3.5">
@@ -90,9 +87,8 @@ export const CustomTemplateSection: React.FC<{ id?: string }> = ({
                   {item.step}
                 </span>
                 <div className="space-y-1 min-w-0">
-                  <p className="text-[15px] font-semibold text-[#37352F] inline-flex items-center gap-2">
-                    {item.icon}
-                    <span>{item.title}</span>
+                  <p className="text-[15px] font-semibold text-[#37352F]">
+                    {item.title}
                   </p>
                   <p className="text-[13.5px] text-[#52504A] leading-[1.5]">
                     {item.desc}
@@ -103,7 +99,7 @@ export const CustomTemplateSection: React.FC<{ id?: string }> = ({
           </div>
 
           <p className="text-[13px] text-[#6E6D68]">
-            Fixed-scope pricing · Works on Notion Free or Team plans · Full ownership on handoff
+            Fixed-scope quote upfront · Works on Notion Free or Team plans · Full ownership on handoff
           </p>
         </div>
 
@@ -157,10 +153,10 @@ export const CustomTemplateSection: React.FC<{ id?: string }> = ({
                 className="space-y-5"
               >
                 <div className="space-y-1">
-                  <h3 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[#37352F]">
+                  <h3 className="font-display text-[22px] font-semibold tracking-[-0.022em] text-[#37352F]">
                     Tell us what your workspace needs to do
                   </h3>
-                  <p className="text-[13.5px] text-[#6E6D68]">
+                  <p className="text-[14px] text-[#6E6D68]">
                     Takes 60 seconds. We reply with a database map and fixed quote.
                   </p>
                 </div>

@@ -48,7 +48,7 @@ export const RESEARCHER_OS_SPEC: OsSystemSpec = {
       title: 'Research Command Hub',
       category: 'Command & Synthesis',
       summary:
-        'Weekly research cockpit uniting active studies, reading triage, scheduled runs, and CFP deadlines.',
+        'Your weekly home page uniting active studies, reading triage, scheduled runs, and CFP deadlines.',
       whatItContains: [
         'Quick-Capture Toolbar — Log papers, Zettel notes, experiment runs, or hypotheses fast.',
         'Priority Reading Queue — Separates quick arXiv skims from deep synthesis reads.',

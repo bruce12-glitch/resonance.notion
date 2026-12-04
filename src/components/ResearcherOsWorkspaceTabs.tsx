@@ -40,7 +40,7 @@ export const RESEARCHER_OS_TABS: ResearcherTabMeta[] = [
     pageTitle: 'Researcher OS',
     calloutTitle: 'Researcher OS Hub',
     calloutBody:
-      'Capture → Screen → Synthesize → Experiment → Write → Review. Your complete academic cockpit in one page.',
+      'Capture → Screen → Synthesize → Experiment → Write → Review. Every stage of your research in one linked workspace.',
     icon: <Home className="w-3.5 h-3.5" />,
   },
   {

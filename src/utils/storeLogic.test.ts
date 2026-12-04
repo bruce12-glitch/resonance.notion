@@ -26,25 +26,44 @@ import {
   INITIAL_BOOKS,
 } from '../data/bookTrackerOsSpec';
 import {
+  advanceContentStage,
+  computeCreatorKpis,
+  CREATOR_OS_SPEC,
+  INITIAL_CREATOR_CONTENT,
+  INITIAL_CREATOR_PRODUCTS,
+  INITIAL_CREATOR_SPONSORS,
+} from '../data/creatorOsSpec';
+import {
+  computeFundraisingRollup,
+  computeOkrAverage,
+  computeStartupRunway,
+  INITIAL_STARTUP_INVESTORS,
+  INITIAL_STARTUP_OKRS,
+  STARTUP_OS_SPEC,
+} from '../data/startupOsSpec';
+import {
   calculateDiscountedPrice,
+  filterAndSortTemplates,
   filterTemplates,
+  formatCardNumberInput,
   formatPrice,
   generateDeliveryPackage,
   getCategoryCounts,
   getProTemplatesTotalValue,
   isProTemplate,
+  searchCatalogQuickJump,
   validateAuthForm,
   validateCheckoutInput,
   validateCustomBrief,
 } from './storeLogic';
 
-test('catalog integrity matches Resonance specification (43 items, 22 free, 21 PRO, exact category counts)', () => {
-  assert.equal(TEMPLATES.length, 43);
+test('catalog integrity matches Resonance specification (45 items, 22 free, 23 PRO, exact category counts)', () => {
+  assert.equal(TEMPLATES.length, 45);
 
   const freeItems = TEMPLATES.filter((t) => !t.pro);
   const proItems = TEMPLATES.filter((t) => t.pro);
   assert.equal(freeItems.length, 22);
-  assert.equal(proItems.length, 21);
+  assert.equal(proItems.length, 23);
 
   // Every item satisfies pro <=> price > 0
   for (const item of TEMPLATES) {
@@ -58,12 +77,12 @@ test('catalog integrity matches Resonance specification (43 items, 22 free, 21 P
   assert.equal(saleItems[0].price, 39);
   assert.equal(saleItems[0].compareAt, 79);
 
-  // Exact category counts: All 43, Health & Fitness 9, Personal Productivity 14, Business 5, School 7, Finance 6, Travel 2
+  // Exact category counts: All 45, Health & Fitness 9, Personal Productivity 14, Business 7, School 7, Finance 6, Travel 2
   const counts = getCategoryCounts(TEMPLATES);
-  assert.equal(counts['All'], 43);
+  assert.equal(counts['All'], 45);
   assert.equal(counts['Health & Fitness'], 9);
   assert.equal(counts['Personal Productivity'], 14);
-  assert.equal(counts['Business'], 5);
+  assert.equal(counts['Business'], 7);
   assert.equal(counts['School'], 7);
   assert.equal(counts['Finance'], 6);
   assert.equal(counts['Travel'], 2);
@@ -73,14 +92,20 @@ test('catalog integrity matches Resonance specification (43 items, 22 free, 21 P
   const researcherOs = TEMPLATES.find((t) => t.slug === 'researcher-os');
   const nexusOs = TEMPLATES.find((t) => t.slug === 'nexus-os');
   const bookTrackerOs = TEMPLATES.find((t) => t.slug === 'book-tracker-os');
+  const creatorOs = TEMPLATES.find((t) => t.slug === 'creator-os');
+  const startupOs = TEMPLATES.find((t) => t.slug === 'startup-os');
   assert.ok(studentOs);
   assert.ok(researcherOs);
   assert.ok(nexusOs);
   assert.ok(bookTrackerOs);
+  assert.ok(creatorOs);
+  assert.ok(startupOs);
   assert.equal(studentOs.databaseCount, 12);
   assert.equal(researcherOs.databaseCount, 14);
   assert.equal(nexusOs.databaseCount, 15);
   assert.equal(bookTrackerOs.databaseCount, 8);
+  assert.equal(creatorOs.databaseCount, 12);
+  assert.equal(startupOs.databaseCount, 13);
 
   // FAQ & Apps count
   assert.equal(FAQ_ITEMS.length, 6);
@@ -182,7 +207,7 @@ test('validateAuthForm and getProTemplatesTotalValue', () => {
   assert.equal(goodAuth.valid, true);
 
   const bundle = getProTemplatesTotalValue();
-  assert.equal(bundle.proCount, 21);
+  assert.equal(bundle.proCount, 23);
   assert.equal(bundle.allAccessPrice, 99);
   assert.ok(bundle.individualTotal > 99);
 });
@@ -337,7 +362,76 @@ test('Nexus OS and Book Tracker OS specification integrity, filters, and Notion 
   );
 });
 
-test('all 43 templates have bespoke psychological hooks, Quick-Win bullets, plain-English inside breakdowns, and zero AI-slop clichés', () => {
+test('Creator OS and Startup OS specification integrity and live business KPIs compute accurately', () => {
+  assert.equal(validateOsSpecIntegrity(CREATOR_OS_SPEC), true);
+  assert.equal(validateOsSpecIntegrity(STARTUP_OS_SPEC), true);
+
+  const creatorCounts = getOsSpecSummaryCounts(CREATOR_OS_SPEC);
+  assert.equal(creatorCounts.modulesCount, 10);
+  assert.equal(creatorCounts.databasesCount, 12);
+  assert.equal(creatorCounts.templatesCount, 8);
+
+  const startupCounts = getOsSpecSummaryCounts(STARTUP_OS_SPEC);
+  assert.equal(startupCounts.modulesCount, 10);
+  assert.equal(startupCounts.databasesCount, 13);
+  assert.equal(startupCounts.templatesCount, 8);
+
+  // Creator OS pure helpers
+  assert.equal(advanceContentStage('Idea'), 'Scripting');
+  assert.equal(advanceContentStage('Published'), 'Idea');
+  const creatorKpis = computeCreatorKpis(
+    INITIAL_CREATOR_CONTENT,
+    INITIAL_CREATOR_SPONSORS,
+    INITIAL_CREATOR_PRODUCTS
+  );
+  assert.equal(creatorKpis.activeDrafts, 3);
+  assert.equal(creatorKpis.scheduledCount, 1);
+  assert.equal(creatorKpis.signedSponsorTotal, 7450);
+  assert.equal(creatorKpis.overdueSponsorAmount, 1850);
+  assert.equal(creatorKpis.monthlyProductRevenue, 8720);
+  assert.equal(creatorKpis.totalBookedRevenue, 16170);
+
+  // Startup OS pure runway, fundraising & OKR helpers
+  const baseRunway = computeStartupRunway({
+    cashBalance: 680000,
+    monthlyGrossBurn: 58000,
+    monthlyMrr: 26000,
+  });
+  assert.equal(baseRunway.netMonthlyBurn, 32000);
+  assert.equal(baseRunway.runwayMonths, 21.3);
+  assert.equal(baseRunway.status, 'Healthy');
+
+  const profitableRunway = computeStartupRunway({
+    cashBalance: 680000,
+    monthlyGrossBurn: 40000,
+    monthlyMrr: 45000,
+  });
+  assert.equal(profitableRunway.runwayMonths, Infinity);
+  assert.equal(profitableRunway.status, 'Profitable');
+
+  const raise = computeFundraisingRollup(INITIAL_STARTUP_INVESTORS, 1500000);
+  assert.equal(raise.committedTotal, 500000);
+  assert.equal(raise.weightedPipeline, 1125000);
+  assert.equal(raise.activeConversations, 4);
+  assert.equal(raise.targetProgressPct, 33);
+
+  const okrAvg = computeOkrAverage(INITIAL_STARTUP_OKRS);
+  assert.equal(okrAvg, 70);
+
+  // Catalog whatsInside parity
+  const creatorCatalog = TEMPLATES.find((t) => t.slug === 'creator-os');
+  const startupCatalog = TEMPLATES.find((t) => t.slug === 'startup-os');
+  assert.deepEqual(
+    creatorCatalog?.whatsInside,
+    buildWhatsInsideSummary(CREATOR_OS_SPEC)
+  );
+  assert.deepEqual(
+    startupCatalog?.whatsInside,
+    buildWhatsInsideSummary(STARTUP_OS_SPEC)
+  );
+});
+
+test('all 45 templates have bespoke psychological hooks, Quick-Win bullets, plain-English inside breakdowns, and zero AI-slop clichés', () => {
   const BANNED_SLOP_PATTERNS = [
     /a clean .* notion template to track and organize/i,
     /\bpre-configured\b/i,
@@ -355,6 +449,27 @@ test('all 43 templates have bespoke psychological hooks, Quick-Win bullets, plai
     /\bempower\b/i,
     /\bgame-?changer\b/i,
     /\bdelve\b/i,
+    /\bcockpit\b/i,
+    /\bfrictionless\b/i,
+    /\beffortless(ly)?\b/i,
+    /\bzero-clutter\b/i,
+    /\bneedle-mover/i,
+    /\bhygiene\b/i,
+    /\bvelocity\b/i,
+    /\bradar\b/i,
+    /\bquietly\b/i,
+    /\bcalm\b/i,
+    /\brarely fail\b/i,
+    /\bmost people\b/i,
+    /\bfeels hollow\b/i,
+    /\bkanso\b/i,
+    /\bbuildlog\b/i,
+    /\bnordic editorial\b/i,
+    /\belena rostova\b/i,
+    /\bmarcus chen\b/i,
+    /\bnorthstar labs\b/i,
+    /\bkora ai\b/i,
+    /\bnova labs\b/i,
   ];
 
   assert.equal(Object.keys(TEMPLATE_HOOKS).length, TEMPLATES.length);
@@ -448,4 +563,58 @@ test('validateCustomBrief enforces meaningful purpose and valid client email', (
   });
   assert.equal(valid.valid, true);
   assert.equal(valid.error, undefined);
+});
+
+test('filterAndSortTemplates filters by Free/Pro and sorts accurately by price and database count', () => {
+  const freeOnly = filterAndSortTemplates(TEMPLATES, {
+    category: 'All',
+    priceFilter: 'free',
+  });
+  assert.equal(freeOnly.length, 22);
+  assert.ok(freeOnly.every((t) => !t.pro && t.price === 0));
+
+  const proOnly = filterAndSortTemplates(TEMPLATES, {
+    category: 'All',
+    priceFilter: 'pro',
+  });
+  assert.equal(proOnly.length, 23);
+  assert.ok(proOnly.every((t) => t.pro && t.price > 0));
+
+  const mostDbs = filterAndSortTemplates(TEMPLATES, {
+    category: 'All',
+    sortOrder: 'most-dbs',
+  });
+  assert.equal(mostDbs[0].slug, 'nexus-os');
+  assert.equal(mostDbs[0].databaseCount, 15);
+  assert.ok(mostDbs[0].databaseCount >= mostDbs[mostDbs.length - 1].databaseCount);
+
+  const highToLow = filterAndSortTemplates(TEMPLATES, {
+    category: 'All',
+    sortOrder: 'price-desc',
+  });
+  assert.ok(highToLow[0].price >= highToLow[1].price);
+  assert.equal(highToLow[highToLow.length - 1].price, 0);
+
+  const lowToHigh = filterAndSortTemplates(TEMPLATES, {
+    category: 'All',
+    priceFilter: 'pro',
+    sortOrder: 'price-asc',
+  });
+  assert.ok(lowToHigh[0].price <= lowToHigh[lowToHigh.length - 1].price);
+});
+
+test('searchCatalogQuickJump ranks exact/prefix matches first and formatCardNumberInput spaces 4-digit groups', () => {
+  assert.deepEqual(searchCatalogQuickJump('', TEMPLATES, APPS), []);
+
+  const crmHits = searchCatalogQuickJump('crm', TEMPLATES, APPS);
+  assert.ok(crmHits.length >= 1);
+  assert.equal(crmHits[0].path, '/templates/crm-template');
+  assert.equal(crmHits[0].group, 'Template');
+
+  const appHits = searchCatalogQuickJump('SyncTasks', TEMPLATES, APPS);
+  assert.ok(appHits.some((h) => h.path === '/apps/sync-tasks' && h.group === 'App'));
+
+  assert.equal(formatCardNumberInput('4242424242424242'), '4242 4242 4242 4242');
+  assert.equal(formatCardNumberInput('4242-4242-abcd-12349999'), '4242 4242 1234 9999');
+  assert.equal(formatCardNumberInput(''), '');
 });

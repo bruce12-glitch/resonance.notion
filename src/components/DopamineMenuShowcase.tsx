@@ -9,7 +9,6 @@ import {
   Plus,
   RotateCcw,
   Shield,
-  Sparkles,
   Target,
   Utensils,
   Zap,
@@ -431,7 +430,7 @@ export const DopamineMenuShowcase: React.FC<DopamineMenuShowcaseProps> = ({
       {/* Notion Window Chrome */}
       <div className="px-4 sm:px-6 py-3 bg-[#F7F6F3] border-b border-[#E9E9E7] flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-[#37352F]">
-          <Sparkles className="w-4 h-4 text-[#6940A5]" />
+          <Utensils className="w-4 h-4 text-[#6940A5]" />
           <span>Dopamine Menu</span>
           <span className="hidden sm:inline font-mono text-[11.5px] font-normal text-[#6E6D68]">
             · 3 linked DBs · 10 Notion views · Formula Pick Score

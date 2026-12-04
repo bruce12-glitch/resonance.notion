@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowUpRight,
@@ -12,6 +12,7 @@ import {
 import {
   calculateDiscountedPrice,
   DigitalDeliveryPackage,
+  formatCardNumberInput,
   formatPrice,
   generateDeliveryPackage,
   PaymentProvider,
@@ -46,6 +47,7 @@ export const CheckoutModal: React.FC<{
   );
   const [copiedKey, setCopiedKey] = useState(false);
   const [duplicatedPreview, setDuplicatedPreview] = useState(false);
+  const emailInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     setDeliveryPkg(activeDelivery);
@@ -53,6 +55,12 @@ export const CheckoutModal: React.FC<{
     setSubmitting(false);
     setCopiedKey(false);
     setDuplicatedPreview(false);
+    if (target && !activeDelivery) {
+      const timer = window.setTimeout(() => {
+        emailInputRef.current?.focus();
+      }, 30);
+      return () => window.clearTimeout(timer);
+    }
   }, [target, activeDelivery]);
 
   useEffect(() => {
@@ -180,7 +188,7 @@ export const CheckoutModal: React.FC<{
                 <Check className="w-4 h-4 stroke-[2.5]" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-[16px] font-semibold text-[#37352F]">
+                <h3 className="font-display text-[18px] font-semibold text-[#37352F]">
                   Your {deliveryPkg.itemName} workspace is ready
                 </h3>
                 <p className="text-[13px] text-[#52504A]">
@@ -295,7 +303,7 @@ export const CheckoutModal: React.FC<{
             <div className="p-4 rounded-[12px] bg-[#F7F6F3] border border-[#E9E9E7] flex items-center justify-between">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-[16px] font-semibold text-[#37352F]">
+                  <h3 className="font-display text-[18px] font-semibold text-[#37352F]">
                     {target?.name}
                   </h3>
                   {target?.pro && (
@@ -379,12 +387,13 @@ export const CheckoutModal: React.FC<{
                 Delivery Email Address
               </label>
               <input
+                ref={emailInputRef}
                 id="checkout-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className={`w-full h-10 px-3 rounded-[8px] bg-[#F7F6F3] border text-[14px] text-[#37352F] placeholder:text-[#9B9A97] focus:outline-none ${
+                className={`w-full h-10 px-3 rounded-[8px] bg-[#F7F6F3] border text-[14px] text-[#37352F] placeholder:text-[#9B9A97] focus:outline-none focus:bg-white ${
                   errors.email
                     ? 'border-[#C43B3B] focus:border-[#C43B3B]'
                     : 'border-[#D3D1CB] focus:border-[#37352F]'
@@ -445,10 +454,11 @@ export const CheckoutModal: React.FC<{
                     <input
                       id="checkout-card"
                       type="text"
+                      inputMode="numeric"
                       value={cardNumber}
-                      onChange={(e) => setCardNumber(e.target.value)}
+                      onChange={(e) => setCardNumber(formatCardNumberInput(e.target.value))}
                       placeholder="4242 4242 4242 4242"
-                      className={`w-full h-10 px-3 rounded-[8px] bg-[#F7F6F3] border text-[14px] tabular-nums text-[#37352F] ${
+                      className={`w-full h-10 px-3 rounded-[8px] bg-[#F7F6F3] border text-[14px] tabular-nums text-[#37352F] focus:outline-none focus:bg-white focus:border-[#37352F] ${
                         errors.cardNumber ? 'border-[#C43B3B]' : 'border-[#D3D1CB]'
                       }`}
                     />

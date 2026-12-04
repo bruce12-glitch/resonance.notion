@@ -10,9 +10,11 @@ import {
   ArrowUpRight,
   Check,
   Search,
+  X,
 } from 'lucide-react';
 import {
   APPS,
+  BLOG_POSTS,
   BLUSH_ASSETS,
   CATEGORIES,
   Category,
@@ -20,8 +22,10 @@ import {
 } from './data/catalog';
 import {
   DigitalDeliveryPackage,
-  filterTemplates,
+  filterAndSortTemplates,
   getCategoryCounts,
+  PriceFilter,
+  TemplateSortOrder,
 } from './utils/storeLogic';
 import {
   AppCard,
@@ -97,12 +101,12 @@ const HOME_FEATURE_SPLITS: Array<{
     eyebrow: 'Most Popular · Half Off ($39 vs $79)',
     eyebrowTint: '#EBF3FC',
     eyebrowInk: '#2383E2',
-    title: 'Your head is for having ideas, not holding them.',
+    title: 'Your head is for thinking clearly, not holding fifty open loops.',
     description:
-      'Empty your head in 5 seconds. Find any project, note, or promise in 3.',
+      'Get ideas out of your head in five seconds and start Monday knowing exactly what matters.',
     bullets: [
-      'One fast inbox routing straight into Projects, Areas & Resources',
-      '10-minute Sunday reset that clears your week before Monday hits',
+      'One capture inbox feeding Projects, Areas, Resources, and Archive',
+      'A 10-minute Sunday reset so Monday morning never feels scattered',
     ],
     ctaLabel: 'See Inside Second Brain',
     href: '/second-brain',
@@ -112,12 +116,12 @@ const HOME_FEATURE_SPLITS: Array<{
     eyebrow: 'Pays For Itself In One Afternoon',
     eyebrowTint: '#E7F4F0',
     eyebrowInk: '#0F7B6C',
-    title: 'See where your money leaks—before the month disappears.',
+    title: 'Expose the silent leaks draining your bank account every month.',
     description:
-      'Spot forgotten subscriptions, real net worth, and monthly savings rate on one private page.',
+      'Put forgotten auto-renewals, true net worth, and your real savings rate on one private page.',
     bullets: [
-      'Catches sneaky annual renewals before they hit your card',
-      'Live savings rate, category caps, and multi-account totals',
+      'Flags stealth annual renewals before they ambush your credit card',
+      'Live savings rate, hard category caps, and multi-account totals',
     ],
     ctaLabel: 'See Inside Finance Tracker',
     href: '/finance-tracker',
@@ -128,12 +132,12 @@ const HOME_FEATURE_SPLITS: Array<{
     eyebrow: 'Start Free · 22 Free Workspaces',
     eyebrowTint: '#F1F1EF',
     eyebrowInk: '#37352F',
-    title: 'Test the build quality before you spend $1.',
+    title: 'Try the free ones before you spend a dollar.',
     description:
-      'Duplicate any of our 22 free Notion setups in 60 seconds—zero paywalls, zero subscriptions.',
+      'Duplicate any of our 22 free Notion workspaces in a minute. No paywalls and no subscriptions.',
     bullets: [
       'Habits, groceries, reading lists, budgets, and class desks included',
-      '100% compatible with Notion’s free plan on desktop & phone',
+      'Runs smoothly on Notion’s free plan across desktop and phone',
     ],
     ctaLabel: 'Browse Free Templates',
     href: '/templates',
@@ -152,6 +156,8 @@ export default function App() {
   const [routeState, setRouteState] = useState(parseLocationState);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [priceFilter, setPriceFilter] = useState<PriceFilter>('all');
+  const [sortOrder, setSortOrder] = useState<TemplateSortOrder>('featured');
   const [checkoutTarget, setCheckoutTarget] = useState<CheckoutTarget | null>(
     null
   );
@@ -168,6 +174,7 @@ export default function App() {
   });
 
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const prefersReducedMotion = useReducedMotion();
 
@@ -220,25 +227,68 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Global Ctrl+M / Cmd+M shortcut for full-screen Menu Overlay
+  // Global Ctrl+K / Cmd+K & Ctrl+M shortcut for Quick Jump overlay, plus '/' to focus catalog search
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'm') {
+      const lowerKey = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && (lowerKey === 'k' || lowerKey === 'm')) {
         e.preventDefault();
         setMenuOpen((prev) => !prev);
+        return;
+      }
+      if (
+        e.key === '/' &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        routeState.pathname === '/templates'
+      ) {
+        const tag = (document.activeElement?.tagName || '').toLowerCase();
+        if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+          e.preventDefault();
+          searchInputRef.current?.focus();
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [routeState.pathname]);
 
-  // Dynamic Document Title
+  // Dynamic Document Title across all routes
   useEffect(() => {
     const { pathname } = routeState;
     if (pathname === '/templates') {
       document.title = 'Notion Templates | Resonance';
     } else if (pathname === '/') {
       document.title = 'Resonance';
+    } else if (pathname === '/second-brain') {
+      document.title = 'Second Brain | Resonance';
+    } else if (pathname === '/finance-tracker') {
+      document.title = 'Finance Tracker | Resonance';
+    } else if (pathname === '/all-access') {
+      document.title = 'All Access Bundle | Resonance';
+    } else if (pathname === '/apps') {
+      document.title = 'Apps | Resonance';
+    } else if (pathname.startsWith('/apps/')) {
+      const slug = pathname.replace('/apps/', '');
+      const found = APPS.find((a) => a.slug === slug);
+      document.title = found ? `${found.name} | Resonance` : 'Apps | Resonance';
+    } else if (pathname === '/blog') {
+      document.title = 'Blog | Resonance';
+    } else if (pathname.startsWith('/blog/')) {
+      const slug = pathname.replace('/blog/', '');
+      const found = BLOG_POSTS.find((p) => p.slug === slug);
+      document.title = found ? `${found.title} | Resonance` : 'Blog | Resonance';
+    } else if (pathname === '/about') {
+      document.title = 'About | Resonance';
+    } else if (pathname === '/updates') {
+      document.title = 'Updates | Resonance';
+    } else if (pathname === '/privacy') {
+      document.title = 'Privacy Policy | Resonance';
+    } else if (pathname === '/sign-in') {
+      document.title = 'Sign In | Resonance';
+    } else if (pathname === '/sign-up') {
+      document.title = 'Create Account | Resonance';
     } else if (pathname.startsWith('/templates/')) {
       const slug = pathname.replace('/templates/', '');
       const found = TEMPLATES.find((t) => t.slug === slug);
@@ -285,9 +335,9 @@ export default function App() {
   // Featured templates on the homepage (All 6 marquee operating systems)
   const featuredTemplates = useMemo(() => {
     const slugs = [
+      'creator-os',
+      'startup-os',
       'nexus-os',
-      'book-tracker-os',
-      'second-brain',
       'freelance-os',
       'student-os',
       'researcher-os',
@@ -297,11 +347,36 @@ export default function App() {
       .filter((t): t is NonNullable<typeof t> => Boolean(t));
   }, []);
 
+  // Interactive browser preview spotlight templates (rendered with identical clean TemplateCard design)
+  const livePreviewTemplates = useMemo(() => {
+    const slugs = [
+      'project-tracker',
+      'crm-template',
+      'dopamine-menu',
+      'travel-planner',
+    ];
+    return slugs
+      .map((s) => TEMPLATES.find((t) => t.slug === s))
+      .filter((t): t is NonNullable<typeof t> => Boolean(t));
+  }, []);
+
   const categoryCounts = useMemo(() => getCategoryCounts(TEMPLATES), []);
   const filteredCatalog = useMemo(
-    () => filterTemplates(TEMPLATES, routeState.category, searchQuery),
-    [routeState.category, searchQuery]
+    () =>
+      filterAndSortTemplates(TEMPLATES, {
+        category: routeState.category,
+        searchQuery,
+        priceFilter,
+        sortOrder,
+      }),
+    [routeState.category, searchQuery, priceFilter, sortOrder]
   );
+
+  const hasActiveFilters =
+    routeState.category !== 'All' ||
+    searchQuery.trim() !== '' ||
+    priceFilter !== 'all' ||
+    sortOrder !== 'featured';
 
   // JSON-LD ItemList of 41 Products for /templates SEO requirement
   const templatesJsonLd = useMemo(() => {
@@ -481,7 +556,7 @@ export default function App() {
                   <div className="space-y-5">
                     <h1
                       data-testid="hero-headline"
-                      className="font-display text-[clamp(40px,5.8vw,68px)] font-bold tracking-[-0.04em] leading-[1.04] text-[#2F2D28] inline-flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-4 gap-y-2 pb-1"
+                      className="font-display text-[clamp(44px,6vw,72px)] font-semibold tracking-[-0.03em] leading-[1.03] text-[#2F2D28] inline-flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-4 gap-y-2 pb-1"
                     >
                       {/* Authentic Notion Cube Logo Emblem + Wordmark */}
                       <span className="inline-flex items-center gap-2.5 sm:gap-3.5">
@@ -579,7 +654,7 @@ export default function App() {
                           delay: prefersReducedMotion ? 0 : 0.25,
                           ease: HERO_ENTRANCE_EASE,
                         }}
-                        className="relative inline-block font-hero-accent italic font-normal text-[1.15em] tracking-[-0.01em] text-[#2383E2] leading-none pr-1"
+                        className="relative inline-block font-hero-accent italic font-medium text-[1.04em] tracking-[-0.02em] text-[#2383E2] leading-none pr-1"
                       >
                         <span className="relative z-10">Templates</span>
                         <svg
@@ -621,9 +696,9 @@ export default function App() {
                         delay: prefersReducedMotion ? 0 : 0.3,
                         ease: HERO_ENTRANCE_EASE,
                       }}
-                      className="text-[17px] sm:text-[18.5px] font-normal leading-[1.55] tracking-[-0.01em] text-[#52504A] max-w-[540px] mx-auto text-balance"
+                      className="text-[17.5px] sm:text-[19px] font-normal leading-[1.58] tracking-[-0.008em] text-[#52504A] max-w-[560px] mx-auto text-balance"
                     >
-                      Stop losing Sunday nights fixing messy dashboards. Duplicate a finished Notion workspace in 60 seconds and start Monday clear.
+                      Spend Sunday resting instead of rebuilding your dashboard. Duplicate a finished Notion workspace in a minute and start Monday clear.
                     </motion.p>
                   </div>
 
@@ -668,7 +743,7 @@ export default function App() {
                       </motion.button>
                     </div>
 
-                    <p className="text-[12.5px] font-medium text-[#6E6D68]">
+                    <p className="text-[13.5px] font-medium text-[#6E6D68]">
                       Pay once, keep forever · Works on Notion’s free plan · 22 free templates included
                     </p>
                   </motion.div>
@@ -772,13 +847,13 @@ export default function App() {
             {/* Curated Featured Templates Grid */}
             <section className="py-16 sm:py-20 max-w-[1200px] mx-auto px-4 sm:px-6">
               <div>
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
-                  <div className="space-y-1">
-                    <h2 className="font-display text-[24px] sm:text-[28px] font-bold tracking-[-0.025em] text-[#37352F]">
-                      Fix your biggest bottleneck first.
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-9">
+                  <div className="space-y-1.5">
+                    <h2 className="font-display text-[clamp(26px,3vw,34px)] font-semibold tracking-[-0.025em] leading-[1.14] text-[#37352F] text-balance">
+                      Start with the part of your week that feels heaviest.
                     </h2>
-                    <p className="text-[15px] text-[#52504A]">
-                      Our 6 flagship systems—click any card to test the live Notion views inside.
+                    <p className="text-[16px] text-[#52504A] leading-[1.55]">
+                      Six complete workspaces. Open any card to click through the live pages inside.
                     </p>
                   </div>
                   <a
@@ -805,103 +880,35 @@ export default function App() {
                   ))}
                 </div>
 
-                {/* Interactive Free Spotlight: Dopamine Menu & Travel Planner */}
+                {/* Interactive Live Previews: Project Tracker, CRM Template, Dopamine Menu & Travel Planner */}
                 <div
                   data-testid="home-interactive-free-spotlight"
-                  className="mt-10 pt-10 border-t border-[#EFEFED] space-y-5"
+                  className="mt-14 pt-12 border-t border-[#EFEFED] space-y-8"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-                    <div className="space-y-1">
-                      <p className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#0F7B6C]">
-                        Free Interactive Notion Templates · Try Live
+                    <div className="space-y-1.5">
+                      <p className="text-[13.5px] font-semibold text-[#0F7B6C]">
+                        Try them right in your browser
                       </p>
-                      <h3 className="font-display text-[20px] sm:text-[22px] font-bold tracking-[-0.02em] text-[#37352F]">
-                        Test Dopamine Menu &amp; Travel Planner right in your browser.
+                      <h3 className="font-display text-[clamp(24px,2.6vw,30px)] font-semibold tracking-[-0.024em] leading-[1.16] text-[#37352F] text-balance">
+                        Click through four live workspaces before you duplicate.
                       </h3>
                     </div>
-                    <p className="text-[13.5px] text-[#6E6D68]">
-                      $0 forever · Live KPIs, formulas &amp; linked views
+                    <p className="text-[14px] text-[#6E6D68] sm:whitespace-nowrap">
+                      Live totals, timelines, and linked tables
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    {[
-                      {
-                        slug: 'dopamine-menu',
-                        eyebrow: 'Personal Productivity · 3 DBs · 10 views · Free',
-                        title: 'Dopamine Menu',
-                        hook: 'Today’s Plate, 3-minute Reset cards, Mood Match, and Craving Swaps in one workspace.',
-                        quickWin:
-                          TEMPLATES.find((t) => t.slug === 'dopamine-menu')?.quickWin ??
-                          'Swap doomscrolling for a 3-min reset ranked by real mood lift.',
-                        metrics: ['5 Live KPIs', 'Mood Match Kanban', 'Craving Swaps'],
-                        tint: 'bg-[#FAF8FD] border-[#E7DFF2]',
-                        accent: 'text-[#6940A5]',
-                      },
-                      {
-                        slug: 'travel-planner',
-                        eyebrow: 'Travel · 6 DBs · 12 views · Free',
-                        title: 'Travel Planner',
-                        hook: 'Control Tower readiness bars, spend donut, Payment Rails, Packing, and offline Vault.',
-                        quickWin:
-                          TEMPLATES.find((t) => t.slug === 'travel-planner')?.quickWin ??
-                          'See trip readiness %, spend donut, and visa risk on one screen.',
-                        metrics: ['4 Live KPIs', 'Spend & Rails Charts', 'Packing + Vault'],
-                        tint: 'bg-[#F5FAF7] border-[#D9EAE1]',
-                        accent: 'text-[#0F7B6C]',
-                      },
-                    ].map((spot) => (
-                      <a
-                        key={spot.slug}
-                        href={`/templates/${spot.slug}`}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          navigate(`/templates/${spot.slug}`);
-                        }}
-                        className={`group card-editorial-surface rounded-[16px] border p-5 sm:p-6 flex flex-col justify-between gap-4 ${spot.tint}`}
-                      >
-                        <div className="space-y-2">
-                          <p className={`text-[11.5px] font-mono font-semibold ${spot.accent}`}>
-                            {spot.eyebrow}
-                          </p>
-                          <div className="flex items-center justify-between gap-2">
-                            <h4 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[#37352F]">
-                              {spot.title}
-                            </h4>
-                            <span className="font-mono text-[13px] font-bold text-[#37352F]">
-                              $0
-                            </span>
-                          </div>
-                          <p className="text-[14px] text-[#52504A] leading-[1.5]">
-                            {spot.hook}
-                          </p>
-                        </div>
-
-                        <div className="space-y-3">
-                          <div className="flex items-start gap-2 pt-2.5 border-t border-[#E9E9E7]/80 text-[12.5px] leading-[1.45]">
-                            <span
-                              aria-hidden="true"
-                              className={`mt-[1px] font-mono text-[11.5px] font-semibold shrink-0 select-none ${spot.accent}`}
-                            >
-                              →
-                            </span>
-                            <p className="text-[#52504A]">
-                              <span className="font-semibold text-[#37352F]">Quick-Win:</span>{' '}
-                              {spot.quickWin}
-                            </p>
-                          </div>
-
-                          <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-[#E9E9E7]/80">
-                            <span className="text-[12px] font-medium text-[#6E6D68]">
-                              {spot.metrics.join(' · ')}
-                            </span>
-                            <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#37352F] group-hover:text-[#2383E2] transition-colors">
-                              <span>Open live preview</span>
-                              <ArrowRight className="w-3.5 h-3.5 btn-arrow-slide" />
-                            </span>
-                          </div>
-                        </div>
-                      </a>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+                    {livePreviewTemplates.map((template) => (
+                      <TemplateCard
+                        key={template.slug}
+                        template={template}
+                        onNavigate={navigate}
+                        isPurchased={purchasedSlugs.has(template.slug)}
+                        ctaLabel="Live preview"
+                        coverHeightClass="h-[220px] sm:h-[235px]"
+                      />
                     ))}
                   </div>
                 </div>
@@ -922,17 +929,17 @@ export default function App() {
                   >
                     <p
                       style={{ color: split.eyebrowInk }}
-                      className="text-[12px] font-bold uppercase tracking-[0.08em]"
+                      className="text-[13.5px] font-semibold"
                     >
                       {split.eyebrow}
                     </p>
-                    <h2 className="font-display text-[clamp(28px,3.4vw,40px)] font-bold tracking-[-0.03em] leading-[1.1] text-[#37352F] text-balance">
+                    <h2 className="font-display text-[clamp(30px,3.5vw,42px)] font-semibold tracking-[-0.025em] leading-[1.1] text-[#37352F] text-balance">
                       {split.title}
                     </h2>
-                    <p className="text-[16.5px] text-[#52504A] leading-[1.6]">
+                    <p className="text-[16.5px] text-[#52504A] leading-[1.64]">
                       {split.description}
                     </p>
-                    <ul className="space-y-2 text-[14px] text-[#52504A] pt-1">
+                    <ul className="space-y-2.5 text-[14.5px] text-[#52504A] pt-1">
                       {split.bullets.map((bullet) => (
                         <li key={bullet} className="flex items-center gap-2.5">
                           <Check className="w-4 h-4 text-[#2383E2] shrink-0" />
@@ -980,10 +987,10 @@ export default function App() {
               <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-10">
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                   <div className="space-y-2">
-                    <h2 className="font-display text-[clamp(26px,3.2vw,36px)] font-bold tracking-[-0.025em] leading-[1.15] text-[#37352F]">
+                    <h2 className="font-display text-[clamp(28px,3.2vw,38px)] font-semibold tracking-[-0.025em] leading-[1.12] text-[#37352F]">
                       Small tools built for focus.
                     </h2>
-                    <p className="text-[15.5px] text-[#52504A] leading-[1.55]">
+                    <p className="text-[16px] text-[#52504A] leading-[1.58]">
                       Fast companion apps synced directly to your Notion databases.
                     </p>
                   </div>
@@ -1025,113 +1032,217 @@ export default function App() {
 
             {/* 1. Page Head */}
             <section className="pt-12 pb-8 sm:pt-16 sm:pb-12 max-w-[1200px] mx-auto px-4 sm:px-6">
-              <div className="max-w-[680px] space-y-3">
-                <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#2383E2]">
-                  {TEMPLATES.length} Curated Systems · Free &amp; PRO
+              <div className="max-w-[700px] space-y-3.5">
+                <p className="text-[13.5px] font-semibold text-[#2383E2]">
+                  {TEMPLATES.length} Notion workspaces ·{' '}
+                  {TEMPLATES.filter((t) => !t.pro).length} free,{' '}
+                  {TEMPLATES.filter((t) => t.pro).length} pro
                 </p>
-                <h1 className="font-display text-[clamp(34px,4.5vw,50px)] font-bold tracking-[-0.035em] leading-[1.06] text-[#37352F]">
+                <h1 className="font-display text-[clamp(36px,4.8vw,54px)] font-semibold tracking-[-0.028em] leading-[1.06] text-[#37352F]">
                   Notion{' '}
                   <span className="font-editorial italic font-medium text-[#2383E2]">
                     Templates
                   </span>
                 </h1>
-                <p className="text-[16.5px] sm:text-[17.5px] text-[#52504A] leading-[1.5]">
-                  Every card tells you what it fixes and what’s inside—duplicate into Notion Free in 60 seconds.
+                <p className="text-[17px] sm:text-[18px] text-[#52504A] leading-[1.58]">
+                  Pick the part of your week that feels heaviest. Open any template to try the real pages inside before you duplicate it.
                 </p>
               </div>
             </section>
 
-            {/* 2. Sticky Filter Tabs + Search Bar */}
-            <div className="sticky top-16 z-40 bg-white/95 backdrop-blur-md border-y border-[#E9E9E7]">
-              <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <div
-                  role="tablist"
-                  aria-label="Template categories"
-                  className="flex flex-wrap md:flex-nowrap items-center gap-1.5 sm:gap-2 md:overflow-x-auto no-scrollbar py-0.5"
-                >
-                  {CATEGORIES.map((cat, idx) => {
-                    const active = category === cat;
-                    return (
-                      <motion.button
-                        key={cat}
-                        ref={(el) => {
-                          tabRefs.current[idx] = el;
-                        }}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        tabIndex={active ? 0 : -1}
-                        whileHover={{ y: -1 }}
-                        whileTap={{ scale: 0.96 }}
-                        transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-                        onClick={() => selectCategory(cat)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'ArrowRight') {
-                            e.preventDefault();
-                            const nextIdx = (idx + 1) % CATEGORIES.length;
-                            selectCategory(CATEGORIES[nextIdx]);
-                            tabRefs.current[nextIdx]?.focus();
-                          } else if (e.key === 'ArrowLeft') {
-                            e.preventDefault();
-                            const prevIdx =
-                              (idx - 1 + CATEGORIES.length) % CATEGORIES.length;
-                            selectCategory(CATEGORIES[prevIdx]);
-                            tabRefs.current[prevIdx]?.focus();
-                          }
-                        }}
-                        className={`px-3 py-1.5 sm:px-[14px] sm:py-[7px] rounded-[8px] text-[12.5px] sm:text-[13.5px] font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                          active
-                            ? 'bg-[#37352F] text-white border-[#37352F] shadow-[0_4px_12px_rgba(55,53,47,0.18)]'
-                            : 'bg-white text-[#52504A] border-[#E9E9E7] hover:bg-[#F7F6F3] hover:text-[#37352F]'
-                        }`}
-                      >
-                        {cat}
-                      </motion.button>
-                    );
-                  })}
-                </div>
+            {/* 2. Catalog Filter Toolbar (Desktop-sticky to keep mobile viewport airy) */}
+            <div className="md:sticky md:top-16 z-40 bg-white/95 backdrop-blur-md border-y border-[#E9E9E7]">
+              <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 space-y-2.5">
+                {/* Row 1: Single-line Horizontal Category Tabs + Live Search */}
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+                  <div
+                    role="tablist"
+                    aria-label="Template categories"
+                    className="flex flex-nowrap items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-0.5 -mx-1 px-1"
+                  >
+                    {CATEGORIES.map((cat, idx) => {
+                      const active = category === cat;
+                      return (
+                        <motion.button
+                          key={cat}
+                          ref={(el) => {
+                            tabRefs.current[idx] = el;
+                          }}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          tabIndex={active ? 0 : -1}
+                          whileHover={{ y: -1 }}
+                          whileTap={{ scale: 0.96 }}
+                          transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                          onClick={() => selectCategory(cat)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'ArrowRight') {
+                              e.preventDefault();
+                              const nextIdx = (idx + 1) % CATEGORIES.length;
+                              selectCategory(CATEGORIES[nextIdx]);
+                              tabRefs.current[nextIdx]?.focus();
+                            } else if (e.key === 'ArrowLeft') {
+                              e.preventDefault();
+                              const prevIdx =
+                                (idx - 1 + CATEGORIES.length) % CATEGORIES.length;
+                              selectCategory(CATEGORIES[prevIdx]);
+                              tabRefs.current[prevIdx]?.focus();
+                            }
+                          }}
+                          className={`px-3 py-1.5 sm:px-[14px] sm:py-[7px] rounded-[8px] text-[12.5px] sm:text-[13.5px] font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                            active
+                              ? 'bg-[#37352F] text-white border-[#37352F] shadow-[0_4px_12px_rgba(55,53,47,0.18)]'
+                              : 'bg-white text-[#52504A] border-[#E9E9E7] hover:bg-[#F7F6F3] hover:text-[#37352F]'
+                          }`}
+                        >
+                          {cat}
+                        </motion.button>
+                      );
+                    })}
+                  </div>
 
-                {/* Search Input + Active Count */}
-                <div className="flex items-center gap-3 shrink-0">
-                  <div className="relative flex-1 sm:w-56">
+                  {/* Search Input with Quick-Clear */}
+                  <div className="relative w-full md:w-64 shrink-0">
                     <Search className="w-4 h-4 text-[#6E6D68] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
-                      type="search"
+                      ref={searchInputRef}
+                      type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search templates..."
                       aria-label="Search templates"
-                      className="w-full h-9 pl-9 pr-3 rounded-[8px] bg-[#F7F6F3] border border-[#E9E9E7] text-[13px] text-[#37352F] placeholder:text-[#9B9A97] focus:outline-none focus:border-[#37352F]"
+                      className="w-full h-9 pl-9 pr-9 rounded-[8px] bg-[#F7F6F3] border border-[#E9E9E7] text-[13.5px] text-[#37352F] placeholder:text-[#9B9A97] focus:outline-none focus:border-[#37352F] focus:bg-white transition-colors"
                     />
+                    {searchQuery ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearchQuery('');
+                          searchInputRef.current?.focus();
+                        }}
+                        aria-label="Clear search query"
+                        className="w-7 h-7 rounded-[6px] inline-flex items-center justify-center text-[#6E6D68] hover:text-[#37352F] hover:bg-[#E9E9E7] absolute right-1 top-1/2 -translate-y-1/2 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    ) : (
+                      <kbd
+                        aria-hidden="true"
+                        className="hidden md:inline-flex items-center justify-center w-5 h-5 text-[11px] font-mono text-[#6E6D68] bg-white border border-[#D3D1CB] rounded-[4px] absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"
+                      >
+                        /
+                      </kbd>
+                    )}
                   </div>
-                  <span
-                    data-testid="catalog-count"
-                    className="text-[13px] text-[#6E6D68] tabular-nums whitespace-nowrap"
-                  >
-                    {filteredCatalog.length}{' '}
-                    {filteredCatalog.length === 1 ? 'template' : 'templates'}
-                  </span>
+                </div>
+
+                {/* Row 2: Pricing Tier Toggle, Sort Selector & Live Count */}
+                <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-[#F1F1EF]">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <div
+                      role="group"
+                      aria-label="Filter by pricing"
+                      className="inline-flex items-center rounded-[8px] border border-[#E9E9E7] bg-[#FAF9F6] p-0.5"
+                    >
+                      {(
+                        [
+                          { id: 'all', label: 'All' },
+                          {
+                            id: 'free',
+                            label: `Free (${TEMPLATES.filter((t) => !t.pro).length})`,
+                          },
+                          {
+                            id: 'pro',
+                            label: `Pro (${TEMPLATES.filter((t) => t.pro).length})`,
+                          },
+                        ] as const
+                      ).map((opt) => {
+                        const active = priceFilter === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => setPriceFilter(opt.id)}
+                            className={`px-2.5 py-1 rounded-[6px] text-[12.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                              active
+                                ? 'bg-white text-[#37352F] shadow-[0_1px_3px_rgba(55,53,47,0.1)]'
+                                : 'text-[#6E6D68] hover:text-[#37352F]'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {hasActiveFilters && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearchQuery('');
+                          setPriceFilter('all');
+                          setSortOrder('featured');
+                          selectCategory('All');
+                        }}
+                        className="text-[12.5px] font-medium text-[#2383E2] hover:underline underline-offset-4 cursor-pointer"
+                      >
+                        Reset filters
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto sm:ml-auto">
+                    <label className="inline-flex items-center gap-1.5 text-[12.5px] text-[#6E6D68]">
+                      <span>Sort:</span>
+                      <select
+                        aria-label="Sort templates"
+                        value={sortOrder}
+                        onChange={(e) =>
+                          setSortOrder(e.target.value as TemplateSortOrder)
+                        }
+                        className="h-8 pl-2.5 pr-7 rounded-[7px] bg-[#F7F6F3] border border-[#E9E9E7] text-[12.5px] font-medium text-[#37352F] focus:outline-none focus:border-[#37352F] cursor-pointer"
+                      >
+                        <option value="featured">Featured</option>
+                        <option value="most-dbs">Most databases</option>
+                        <option value="price-asc">Price: Low to High</option>
+                        <option value="price-desc">Price: High to Low</option>
+                      </select>
+                    </label>
+                    <span
+                      data-testid="catalog-count"
+                      className="text-[12.5px] font-mono text-[#6E6D68] tabular-nums whitespace-nowrap"
+                    >
+                      {filteredCatalog.length}{' '}
+                      {filteredCatalog.length === 1 ? 'template' : 'templates'}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
 
-            {/* 3. Grid of 41 Cards (+ Empty State) */}
+            {/* 3. Grid of Cards (+ Empty State) */}
             <section
               aria-label={`${category} Notion templates (${categoryCounts[category]})`}
               className="py-12 sm:py-16 max-w-[1200px] mx-auto px-4 sm:px-6"
             >
               {filteredCatalog.length === 0 ? (
                 <div className="rounded-[16px] border border-[#E9E9E7] bg-[#FAF9F6] py-16 px-6 text-center space-y-4">
-                  <p className="text-[18px] font-semibold text-[#37352F]">
-                    No templates match &ldquo;{searchQuery}&rdquo;
+                  <p className="font-display text-[22px] font-semibold text-[#37352F]">
+                    {searchQuery.trim()
+                      ? `No templates match “${searchQuery.trim()}”`
+                      : 'No templates match the current filters'}
                   </p>
-                  <p className="text-[14.5px] text-[#6E6D68] max-w-[420px] mx-auto">
-                    Try a different keyword or reset the active category filter to browse all {TEMPLATES.length} templates.
+                  <p className="text-[14.5px] text-[#6E6D68] max-w-[440px] mx-auto">
+                    Try another keyword or reset the category and pricing filters to browse all {TEMPLATES.length} templates.
                   </p>
                   <button
                     type="button"
                     onClick={() => {
                       setSearchQuery('');
+                      setPriceFilter('all');
+                      setSortOrder('featured');
                       selectCategory('All');
                     }}
                     className="h-10 px-5 rounded-[10px] bg-[#37352F] hover:bg-[#2F2D28] text-white text-[13.5px] font-semibold cursor-pointer"
@@ -1163,7 +1274,7 @@ export default function App() {
             <FaqAccordion />
 
             {/* 5. Inverse Promo Banner */}
-            <PromoBanner />
+            <PromoBanner onNavigate={navigate} />
           </div>
         )}
 

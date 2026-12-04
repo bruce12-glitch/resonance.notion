@@ -10,7 +10,6 @@ import {
   LayoutGrid,
   ListChecks,
   Search,
-  Sparkles,
   Star,
 } from 'lucide-react';
 import {
@@ -1257,7 +1256,7 @@ export const BookTrackerOsWorkspaceTabs: React.FC<
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="space-y-0.5">
                   <p className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.07em] text-[#0F7B6C]">
-                    <Sparkles className="w-3.5 h-3.5" />
+                    <Star className="w-3.5 h-3.5" />
                     <span>2026 READING WRAPPED · AUTO-COMPILED</span>
                   </p>
                   <h4 className="font-display text-[19px] font-bold text-[#37352F]">

@@ -453,7 +453,7 @@ export const FreelanceOsWorkspaceTabs: React.FC<{
                       { task: 'Chase overdue invoice INV-2026-036', area: 'Finances', status: 'Urgent', tone: 'bg-[#FCECEC] text-[#DC2626]' },
                       { task: 'Send Kirana Cloud Speed Sprint SOW', area: 'Legals', status: 'Due Today', tone: 'bg-[#FBF5E2] text-[#B45309]' },
                       { task: 'Score Q4 productized offer ideas (ICE)', area: 'Ideation Hub', status: 'In Progress', tone: 'bg-[#EBF3FC] text-[#2383E2]' },
-                      { task: 'Verify P2 Nova Labs billable hours', area: 'Time Sheet', status: 'Ready', tone: 'bg-[#EDF5EE] text-[#15803D]' },
+                      { task: 'Verify P2 PaySettle billable hours', area: 'Time Sheet', status: 'Ready', tone: 'bg-[#EDF5EE] text-[#15803D]' },
                     ].map((row) => (
                       <div key={row.task} className="px-4 py-2.5 flex items-center justify-between gap-3">
                         <span className="font-medium text-[#2F2D28] truncate">
@@ -548,7 +548,7 @@ export const FreelanceOsWorkspaceTabs: React.FC<{
                             pillText: '#52504A',
                             cardBg: '#FAF9F7',
                             items: [
-                              { name: 'Finch Finance', tier: 'A — Key', tierBg: '#FBF5E2', val: '₹3,50,000', date: 'November 14, 2026' },
+                              { name: 'RupeeGrid', tier: 'A — Key', tierBg: '#FBF5E2', val: '₹3,50,000', date: 'November 14, 2026' },
                             ],
                           },
                           {
@@ -564,7 +564,7 @@ export const FreelanceOsWorkspaceTabs: React.FC<{
                             pillText: '#6D28D9',
                             cardBg: '#F8F6FC',
                             items: [
-                              { name: 'Studio Mosaic', tier: 'B — Standard', tierBg: '#E1EFFB', val: '₹2,50,000', date: 'November 16, 2026' },
+                              { name: 'Copperleaf Press', tier: 'B — Standard', tierBg: '#E1EFFB', val: '₹2,50,000', date: 'November 16, 2026' },
                             ],
                           },
                           {
@@ -573,7 +573,7 @@ export const FreelanceOsWorkspaceTabs: React.FC<{
                             pillText: '#15803D',
                             cardBg: '#F5FAF6',
                             items: [
-                              { name: 'Nova Labs', tier: 'A — Key', tierBg: '#FBF5E2', val: '₹3,00,000', date: 'November 23, 2026' },
+                              { name: 'PaySettle', tier: 'A — Key', tierBg: '#FBF5E2', val: '₹3,00,000', date: 'November 23, 2026' },
                               { name: 'Kirana Cloud', tier: 'B — Standard', tierBg: '#E1EFFB', val: '₹2,20,000', date: 'November 18, 2026' },
                             ],
                           },
@@ -583,7 +583,7 @@ export const FreelanceOsWorkspaceTabs: React.FC<{
                             pillText: '#92400E',
                             cardBg: '#FCF9F0',
                             items: [
-                              { name: 'Bloom Health', tier: 'C — Occasional', tierBg: '#F1F1EF', val: '₹1,80,000', date: 'November 20, 2026' },
+                              { name: 'MedPoint Clinics', tier: 'C — Occasional', tierBg: '#F1F1EF', val: '₹1,80,000', date: 'November 20, 2026' },
                             ],
                           },
                         ].map((col) => (
@@ -643,9 +643,9 @@ export const FreelanceOsWorkspaceTabs: React.FC<{
                       </thead>
                       <tbody className="divide-y divide-[#F1F1EF]">
                         {[
-                          { name: 'Nova Labs', tier: 'A — Key', contact: 'priya@novalabs.io', ltv: '₹7,08,000' },
+                          { name: 'PaySettle', tier: 'A — Key', contact: 'priya@paysettle.in', ltv: '₹7,08,000' },
                           { name: 'Kirana Cloud', tier: 'B — Standard', contact: 'leo@kiranacloud.com', ltv: '₹4,35,700' },
-                          { name: 'Finch Finance', tier: 'A — Key', contact: 'meera@finchfinance.com', ltv: '₹3,50,000' },
+                          { name: 'RupeeGrid', tier: 'A — Key', contact: 'meera@rupeegrid.in', ltv: '₹3,50,000' },
                         ].map((c) => (
                           <tr key={c.name}>
                             <td className="py-2.5 px-4 font-semibold text-[#2F2D28]">{c.name}</td>
@@ -743,9 +743,9 @@ export const FreelanceOsWorkspaceTabs: React.FC<{
                     </thead>
                     <tbody className="divide-y divide-[#F1F1EF]">
                       {[
-                        { name: 'P2 · Nova Labs · Care Redesign', client: 'Nova Labs', mode: 'Complete', deliv: '7 / 10', health: 'On Track', hBg: '#EDF5EE', hInk: '#15803D', isRisk: false },
+                        { name: 'P2 · PaySettle · Care Redesign', client: 'PaySettle', mode: 'Complete', deliv: '7 / 10', health: 'On Track', hBg: '#EDF5EE', hInk: '#15803D', isRisk: false },
                         { name: 'P4 · Kirana Cloud · Analytics Portal', client: 'Kirana Cloud', mode: 'Advanced', deliv: '4 / 9', health: 'At Risk (3d)', hBg: '#FCECEC', hInk: '#DC2626', isRisk: true },
-                        { name: 'P6 · Bloom Health · Patient Flow', client: 'Bloom Health', mode: 'Simple', deliv: '5 / 10', health: 'On Track', hBg: '#EDF5EE', hInk: '#15803D', isRisk: false },
+                        { name: 'P6 · MedPoint Clinics · Patient Flow', client: 'MedPoint Clinics', mode: 'Simple', deliv: '5 / 10', health: 'On Track', hBg: '#EDF5EE', hInk: '#15803D', isRisk: false },
                       ]
                         .filter((r) => projectsView !== 'risk' || r.isRisk)
                         .map((row) => (
@@ -826,10 +826,10 @@ export const FreelanceOsWorkspaceTabs: React.FC<{
                   </thead>
                   <tbody className="divide-y divide-[#F1F1EF]">
                     {[
-                      { id: 'INV-2026-036', client: 'Studio Mosaic', status: 'Partial', sBg: '#FBF5E2', sInk: '#B45309', bal: '₹62,100', bucket: '31–60d Overdue', bInk: 'text-[#DC2626]' },
-                      { id: 'INV-2026-035', client: 'Nova Labs', status: 'Sent', sBg: '#EBF3FC', sInk: '#2383E2', bal: '₹70,800', bucket: '16–30d Overdue', bInk: 'text-[#D97706]' },
+                      { id: 'INV-2026-036', client: 'Copperleaf Press', status: 'Partial', sBg: '#FBF5E2', sInk: '#B45309', bal: '₹62,100', bucket: '31–60d Overdue', bInk: 'text-[#DC2626]' },
+                      { id: 'INV-2026-035', client: 'PaySettle', status: 'Sent', sBg: '#EBF3FC', sInk: '#2383E2', bal: '₹70,800', bucket: '16–30d Overdue', bInk: 'text-[#D97706]' },
                       { id: 'INV-2026-034', client: 'Kirana Cloud', status: 'Sent', sBg: '#EBF3FC', sInk: '#2383E2', bal: '₹88,500', bucket: '1–15d Due', bInk: 'text-[#CA8A04]' },
-                      { id: 'INV-2026-031', client: 'Bloom Health', status: 'Paid', sBg: '#EDF5EE', sInk: '#15803D', bal: '₹0', bucket: 'Settled', bInk: 'text-[#16A34A]' },
+                      { id: 'INV-2026-031', client: 'MedPoint Clinics', status: 'Paid', sBg: '#EDF5EE', sInk: '#15803D', bal: '₹0', bucket: 'Settled', bInk: 'text-[#16A34A]' },
                     ].map((inv) => (
                       <tr key={inv.id}>
                         <td className="py-2.5 px-4 font-semibold text-[#2F2D28]">{inv.id}</td>
@@ -918,10 +918,10 @@ export const FreelanceOsWorkspaceTabs: React.FC<{
                       </thead>
                       <tbody className="divide-y divide-[#F1F1EF]">
                         {[
-                          { id: 't1', name: 'Journey mapping', project: 'P6 · Bloom Health · Patient Flow', date: 'November 12, 2026', hours: '3' },
+                          { id: 't1', name: 'Journey mapping', project: 'P6 · MedPoint Clinics · Patient Flow', date: 'November 12, 2026', hours: '3' },
                           { id: 't2', name: 'Tracking plan draft', project: 'P4 · Kirana Cloud · Analytics', date: 'November 11, 2026', hours: '2' },
-                          { id: 't3', name: 'Monitoring & patches', project: 'P2 · Nova Labs · Care Redesign', date: 'November 11, 2026', hours: '1.5' },
-                          { id: 't4', name: 'Heuristic evaluation', project: 'P6 · Bloom Health · Patient Flow', date: 'November 10, 2026', hours: '4' },
+                          { id: 't3', name: 'Monitoring & patches', project: 'P2 · PaySettle · Care Redesign', date: 'November 11, 2026', hours: '1.5' },
+                          { id: 't4', name: 'Heuristic evaluation', project: 'P6 · MedPoint Clinics · Patient Flow', date: 'November 10, 2026', hours: '4' },
                         ].map((entry) => (
                           <tr key={entry.id}>
                             <td className="py-2.5 px-4 font-medium text-[#2F2D28]">{entry.name}</td>
@@ -1066,7 +1066,7 @@ export const FreelanceOsWorkspaceTabs: React.FC<{
                           pillInk: '#6D28D9',
                           bg: '#F8F6FC',
                           cards: [
-                            { title: 'White-label partnership with Studio Mosaic', tag: 'Partnership', tagBg: '#FCE8EE', score: '6.7' },
+                            { title: 'White-label partnership with Copperleaf Press', tag: 'Partnership', tagBg: '#FCE8EE', score: '6.7' },
                             { title: 'Productized “Design Ops Lite” retainer', tag: 'Service', tagBg: '#E3F2E8', score: '8.3' },
                           ],
                         },
@@ -1244,9 +1244,9 @@ export const FreelanceOsWorkspaceTabs: React.FC<{
                     </thead>
                     <tbody className="divide-y divide-[#F1F1EF]">
                       {[
-                        { name: 'Nova Labs · MSA', type: 'MSA', tBg: '#DCEBFA', client: 'Nova Labs', expiry: 'December 8, 2026', alert: '⚠ Renew soon', aInk: 'text-[#B45309]' },
-                        { name: 'Nova Labs · Dashboard SOW', type: 'SOW', tBg: '#E3F2E8', client: 'Nova Labs', expiry: 'January 12, 2027', alert: '● Active', aInk: 'text-[#15803D]' },
-                        { name: 'Finch Finance · NDA', type: 'NDA', tBg: '#EFEAFB', client: 'Finch Finance', expiry: 'Draft', alert: '● Draft', aInk: 'text-[#6E6D68]' },
+                        { name: 'PaySettle · MSA', type: 'MSA', tBg: '#DCEBFA', client: 'PaySettle', expiry: 'December 8, 2026', alert: '⚠ Renew soon', aInk: 'text-[#B45309]' },
+                        { name: 'PaySettle · Dashboard SOW', type: 'SOW', tBg: '#E3F2E8', client: 'PaySettle', expiry: 'January 12, 2027', alert: '● Active', aInk: 'text-[#15803D]' },
+                        { name: 'RupeeGrid · NDA', type: 'NDA', tBg: '#EFEAFB', client: 'RupeeGrid', expiry: 'Draft', alert: '● Draft', aInk: 'text-[#6E6D68]' },
                         { name: 'Kirana Cloud · Speed Sprint SOW', type: 'SOW', tBg: '#E3F2E8', client: 'Kirana Cloud', expiry: 'December 28, 2026', alert: '● Sent', aInk: 'text-[#2383E2]' },
                       ].map((row) => (
                         <tr key={row.name}>
@@ -1294,7 +1294,7 @@ export const FreelanceOsWorkspaceTabs: React.FC<{
                     {[
                       { name: 'Q4 Retainer Re-engagement Note', aud: 'Past A-Tier Clients (18)', status: 'Active', val: '61% Open' },
                       { name: 'Design Systems Teardown Dispatch', aud: 'Founder Newsletter (124)', status: 'Scheduled', val: '52% Avg Open' },
-                      { name: 'Referral Partner Check-In', aud: 'Studio Mosaic & Allies (14)', status: 'Completed', val: '4 Replies' },
+                      { name: 'Referral Partner Check-In', aud: 'Copperleaf Press & Allies (14)', status: 'Completed', val: '4 Replies' },
                     ].map((row) => (
                       <tr key={row.name}>
                         <td className="py-2.5 px-4 font-semibold text-[#2F2D28]">{row.name}</td>

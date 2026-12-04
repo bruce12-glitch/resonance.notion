@@ -48,10 +48,10 @@ export const STUDENT_OS_SPEC: OsSystemSpec = {
       title: 'Student Command Hub',
       category: 'Core Hub',
       summary:
-        'Your daily cockpit showing classes, due-soon tasks, recall cards, and quick-capture buttons.',
+        'Your daily home page showing classes, due-soon tasks, recall cards, and quick-capture buttons.',
       whatItContains: [
         'Quick Capture Bar — Add deliverables, lecture notes, flashcards, or sessions in one click.',
-        '7-Day Deadline Radar — Flags tasks due today or within 72 hours automatically.',
+        '7-Day Deadline Watch — Flags tasks due today or within 72 hours automatically.',
         'Weekly Review Checklist — 5-step Sunday reset to clear inbox and prep next week.',
       ],
       includedViews: [

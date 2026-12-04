@@ -49,7 +49,13 @@ export interface OsPillarSpec {
 }
 
 export interface OsSystemSpec {
-  slug: 'student-os' | 'researcher-os' | 'nexus-os' | 'book-tracker-os';
+  slug:
+    | 'student-os'
+    | 'researcher-os'
+    | 'nexus-os'
+    | 'book-tracker-os'
+    | 'creator-os'
+    | 'startup-os';
   name: string;
   eyebrow: string;
   sectionHeadline: string;

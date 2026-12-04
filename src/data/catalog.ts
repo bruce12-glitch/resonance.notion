@@ -3,6 +3,8 @@ import { RESEARCHER_OS_SPEC } from './researcherOsSpec';
 import { STUDENT_OS_SPEC } from './studentOsSpec';
 import { NEXUS_OS_SPEC } from './nexusOsSpec';
 import { BOOK_TRACKER_OS_SPEC } from './bookTrackerOsSpec';
+import { CREATOR_OS_SPEC } from './creatorOsSpec';
+import { STARTUP_OS_SPEC } from './startupOsSpec';
 import { getTemplateHook } from './templateHooks';
 
 export type Category =
@@ -154,6 +156,8 @@ const RAW_TEMPLATES: Array<{
   { name: 'Researcher OS', price: 49, category: 'School' },
   { name: 'Nexus OS', price: 59, category: 'Personal Productivity' },
   { name: 'Book Tracker OS', price: 29, category: 'School' },
+  { name: 'Creator OS', price: 49, category: 'Business' },
+  { name: 'Startup OS', price: 69, category: 'Business' },
 ];
 
 function buildWhatsInside(
@@ -176,6 +180,14 @@ function buildWhatsInside(
 
   if (name === 'Book Tracker OS') {
     return buildWhatsInsideSummary(BOOK_TRACKER_OS_SPEC);
+  }
+
+  if (name === 'Creator OS') {
+    return buildWhatsInsideSummary(CREATOR_OS_SPEC);
+  }
+
+  if (name === 'Startup OS') {
+    return buildWhatsInsideSummary(STARTUP_OS_SPEC);
   }
 
   const hook = getTemplateHook(slug);
@@ -284,8 +296,12 @@ function resolveTemplateTint(slug: string, _category: TemplateCategory, idx: num
   if (slug === 'researcher-os') return '#F5F3FA';
   if (slug === 'nexus-os') return '#EFF5FB';
   if (slug === 'book-tracker-os') return '#EFF7F3';
+  if (slug === 'creator-os') return '#F5F3FA';
+  if (slug === 'startup-os') return '#EFF7F3';
   if (slug === 'dopamine-menu') return '#F5F3FA';
   if (slug === 'travel-planner') return '#EFF7F3';
+  if (slug === 'crm-template') return '#EFF5FB';
+  if (slug === 'project-tracker') return '#EFF7F3';
   if (slug === 'content-os') return '#EFF5FB';
   return ALL_CARD_TINTS[idx % ALL_CARD_TINTS.length];
 }
@@ -320,10 +336,18 @@ export const TEMPLATES: Template[] = RAW_TEMPLATES.map((item, idx) => {
         ? 15
         : item.name === 'Book Tracker OS'
         ? 8
+        : item.name === 'Creator OS'
+        ? 12
+        : item.name === 'Startup OS'
+        ? 13
         : item.name === 'Dopamine Menu'
         ? 3
         : item.name === 'Travel Planner'
         ? 6
+        : item.name === 'CRM Template'
+        ? 10
+        : item.name === 'Project Tracker'
+        ? 7
         : pro
         ? item.price >= 39
           ? 8
@@ -338,10 +362,18 @@ export const TEMPLATES: Template[] = RAW_TEMPLATES.map((item, idx) => {
         ? 32
         : item.name === 'Book Tracker OS'
         ? 22
+        : item.name === 'Creator OS'
+        ? 26
+        : item.name === 'Startup OS'
+        ? 28
         : item.name === 'Dopamine Menu'
         ? 10
         : item.name === 'Travel Planner'
         ? 12
+        : item.name === 'CRM Template'
+        ? 18
+        : item.name === 'Project Tracker'
+        ? 16
         : pro
         ? item.price >= 39
           ? 18
@@ -360,7 +392,7 @@ export const APPS: AppItem[] = [
     tagline: 'Your menu for everything.',
     icon: 'grid',
     description:
-      'A calm command bar and personal launcher that keeps your daily links, routines, and quick notes one keystroke away.',
+      'A fast command bar and personal launcher that keeps your daily links, routines, and quick notes one keystroke away.',
     platform: 'Web · macOS · iOS',
     priceLabel: 'Free / $4 mo',
     illustrationUrl: BLUSH_ASSETS.mobileProfileLauncher,
@@ -371,8 +403,8 @@ export const APPS: AppItem[] = [
         body: 'Summon your most-used workflows, Notion pages, and snippets in under 50 milliseconds.',
       },
       {
-        title: 'Curated Daily Menus',
-        body: 'Group actions by context — Morning Routine, Deep Work, or Wind Down — with zero visual clutter.',
+        title: 'Daily Context Menus',
+        body: 'Group actions by time of day: Morning Routine, Deep Work, or Wind Down, without extra clutter.',
       },
       {
         title: 'Instant Sync',
@@ -398,11 +430,11 @@ export const APPS: AppItem[] = [
       },
       {
         title: 'Mindful Prompts',
-        body: 'Rotate through curated morning clarity and evening review questions designed for 3-minute reflection.',
+        body: 'Rotate through short morning clarity and evening review questions built for three-minute reflection.',
       },
       {
         title: 'Private & Exportable',
-        body: 'End-to-end encrypted entries with one-click export to Markdown or Notion.',
+        body: 'Private, encrypted entries with one-click export to Markdown or Notion.',
       },
     ],
   },
@@ -464,12 +496,12 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'What is a Notion template?',
     answer:
-      'A Notion template is a ready-made workspace you can duplicate into your own Notion account in one click. Instead of building a system from scratch, you start with a finished structure — databases, views, and dashboards — and customize it to fit the way you work.',
+      'A Notion template is a ready-made workspace you can copy into your own Notion account in one click. Instead of spending a weekend wiring databases and views from scratch, you start with a working setup and adapt it to how you actually work.',
   },
   {
     question: 'Why pay for Notion templates?',
     answer:
-      'Paid templates are complete, refined systems that save you dozens of hours of setup. You get lifetime access, free future updates, and a structure that has been tested and improved over years of daily use — while supporting an independent creator.',
+      'Paid workspaces save you dozens of hours of trial and error. You pay once for lifetime access, free future updates, and a layout refined through years of real daily use.',
   },
   {
     question: 'Can I use this with a free Notion account?',
@@ -546,7 +578,7 @@ export const BLOG_POSTS: BlogPost[] = [
       'Your phone screen is the most contested real estate in your life. Every red badge, algorithmic feed, and colorful app icon is engineered to trigger an impulsive check.',
       'Reclaiming your attention does not require throwing away your smartphone. Start by removing every social and news app from your home screen, leaving only utilities: Calendar, Notes, Maps, and your task manager.',
       'Switch your wallpaper to a solid monochrome background and enable a grayscale color filter via your phone’s accessibility shortcut. Without candy-colored triggers, screen time drops naturally within 48 hours.',
-      'Pair a quiet home screen with intentional check-in windows — and let your phone serve your schedule instead of dictating it.',
+      'Pair a stripped-back home screen with fixed check-in windows — and let your phone serve your schedule instead of dictating it.',
     ],
     takeaways: [
       'Keep your primary home screen limited to 4–6 essential utility apps.',
@@ -606,7 +638,7 @@ export const TESTIMONIALS: Testimonial[] = [
     outcomeMetric: '4.5 hrs saved weekly',
     author: 'Hannah Lin',
     role: 'Product Designer',
-    organization: 'Kanso Design',
+    organization: 'Chai Craft Co.',
     avatarUrl: '/src/assets/images/creator_hannah_lin_1794743242429.jpg',
     templateUsed: 'Second Brain',
     templateSlug: 'second-brain',
@@ -621,7 +653,7 @@ export const TESTIMONIALS: Testimonial[] = [
     outcomeMetric: '+19% savings rate in 90 days',
     author: 'David Morales',
     role: 'Indie Software Engineer',
-    organization: 'BuildLog',
+    organization: 'LedgerBox',
     avatarUrl: '/src/assets/images/creator_david_morales_1794743241310.jpg',
     templateUsed: 'Finance Tracker',
     templateSlug: 'finance-tracker',
@@ -651,7 +683,7 @@ export const TESTIMONIALS: Testimonial[] = [
     outcomeMetric: '94% weekly task completion',
     author: 'Thomas Lind',
     role: 'Operations Consultant',
-    organization: 'Nordic Editorial',
+    organization: 'Deccan Wire',
     avatarUrl: '/src/assets/images/creator_thomas_lind_1794743242396.jpg',
     templateUsed: '12 Week Year Planner',
     templateSlug: '12-week-year-planner',

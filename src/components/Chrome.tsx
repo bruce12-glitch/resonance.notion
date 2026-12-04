@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
@@ -7,14 +7,22 @@ import {
   ChevronDown,
   Download,
   Menu as MenuIcon,
+  Search,
+  X,
 } from 'lucide-react';
 import {
+  APPS,
   AppItem,
   FAQ_ITEMS,
+  TEMPLATES,
   Template,
   TESTIMONIALS,
 } from '../data/catalog';
-import { DigitalDeliveryPackage, formatPrice } from '../utils/storeLogic';
+import {
+  DigitalDeliveryPackage,
+  formatPrice,
+  searchCatalogQuickJump,
+} from '../utils/storeLogic';
 import {
   AppIconGlyph,
   BlushAssetImage,
@@ -37,7 +45,7 @@ export const LuminaLogo: React.FC<{ size?: number; className?: string }> = ({
 }) => (
   <span
     aria-label="Resonance"
-    className={`font-display text-[22px] sm:text-[23px] font-extrabold tracking-[-0.045em] leading-none text-[#37352F] inline-flex items-baseline select-none ${className}`}
+    className={`font-display text-[24px] sm:text-[25px] font-bold tracking-[-0.035em] leading-none text-[#37352F] inline-flex items-baseline select-none ${className}`}
   >
     <span>Res</span>
     <span className="text-[#2383E2]">o</span>
@@ -160,7 +168,7 @@ export const Header: React.FC<NavigationProps> = ({
           {/* Zone 2: Concise Single-Line Navigation Links */}
           <nav
             aria-label="Primary"
-            className="hidden md:flex items-center gap-7 text-[14px] font-medium"
+            className="hidden md:flex items-center gap-7 text-[14.5px] font-medium"
           >
             {[
               { label: 'Templates', path: '/templates' },
@@ -213,7 +221,7 @@ export const Header: React.FC<NavigationProps> = ({
               whileTap={{ scale: 0.97 }}
               transition={{ type: 'spring', stiffness: 420, damping: 26 }}
               onClick={(e) => handleLink(e, '/templates')}
-              className="btn-motion-primary h-10 px-[18px] rounded-[10px] bg-[#37352F] hover:bg-[#2F2D28] text-white text-[13.5px] font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+              className="btn-motion-primary h-10 px-[18px] rounded-[10px] bg-[#37352F] hover:bg-[#2F2D28] text-white text-[14px] font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <span>Browse Templates</span>
               <ArrowRight className="w-3.5 h-3.5 btn-arrow-slide" />
@@ -255,15 +263,32 @@ export const MenuOverlay: React.FC<{
   onClose: () => void;
   onNavigate: (path: string) => void;
 }> = ({ open, onClose, onNavigate }) => {
-  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  const [query, setQuery] = useState('');
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const quickResults = useMemo(
+    () => searchCatalogQuickJump(query, TEMPLATES, APPS, 8),
+    [query]
+  );
 
   useEffect(() => {
-    if (!open) return;
+    setActiveIndex(0);
+  }, [query]);
+
+  useEffect(() => {
+    if (!open) {
+      setQuery('');
+      setActiveIndex(0);
+      return;
+    }
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    closeBtnRef.current?.focus();
+    const focusTimer = window.setTimeout(() => {
+      searchInputRef.current?.focus();
+    }, 20);
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -273,7 +298,7 @@ export const MenuOverlay: React.FC<{
       }
       if (e.key === 'Tab' && dialogRef.current) {
         const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          'input, a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
         );
         if (focusables.length === 0) return;
         const first = focusables[0];
@@ -290,6 +315,7 @@ export const MenuOverlay: React.FC<{
 
     window.addEventListener('keydown', onKeyDown);
     return () => {
+      window.clearTimeout(focusTimer);
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
@@ -297,10 +323,31 @@ export const MenuOverlay: React.FC<{
 
   if (!open) return null;
 
-  const go = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
-    e.preventDefault();
+  const jumpTo = (path: string) => {
     onClose();
     onNavigate(path);
+  };
+
+  const go = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    e.preventDefault();
+    jumpTo(path);
+  };
+
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (quickResults.length === 0) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev + 1) % quickResults.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev - 1 + quickResults.length) % quickResults.length);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const target = quickResults[activeIndex] || quickResults[0];
+      if (target) {
+        jumpTo(target.path);
+      }
+    }
   };
 
   return (
@@ -308,8 +355,8 @@ export const MenuOverlay: React.FC<{
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label="Menu"
-      className="fixed inset-0 z-[90] bg-white flex flex-col justify-between overflow-y-auto animate-fade-up"
+      aria-label="Quick search and navigation menu"
+      className="fixed inset-0 z-[90] bg-[#FFFFFF] flex flex-col justify-between overflow-y-auto"
     >
       {/* Top Bar Mirror */}
       <div className="h-16 border-b border-[#E9E9E7] shrink-0">
@@ -322,7 +369,6 @@ export const MenuOverlay: React.FC<{
             <LuminaLogo />
           </a>
           <button
-            ref={closeBtnRef}
             type="button"
             onClick={onClose}
             aria-label="Close menu"
@@ -333,33 +379,134 @@ export const MenuOverlay: React.FC<{
         </div>
       </div>
 
-      {/* Center Link Groups */}
-      <div className="max-w-[720px] w-full mx-auto px-4 sm:px-6 py-10 sm:py-14 my-auto">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 sm:gap-10">
-          {NAV_DIRECTORY_GROUPS.map((group) => (
-            <div key={group.title} className="space-y-4">
-              <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#6E6D68]">
-                {group.title}
-              </p>
-              <ul className="space-y-3">
-                {group.links.map((item) => (
-                  <li key={item.path}>
-                    <a
-                      href={item.path}
-                      onClick={(e) => go(e, item.path)}
-                      className="block text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] leading-[1.2] text-[#37352F] hover:text-[#6E6D68] transition-colors"
-                    >
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+      {/* Center Search + Directory */}
+      <div className="max-w-[780px] w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 my-auto space-y-9">
+        {/* Instant Quick-Jump Search Bar */}
+        <div className="space-y-2.5">
+          <label
+            htmlFor="quick-jump-search"
+            className="block text-[11.5px] font-mono uppercase tracking-[0.08em] text-[#6E6D68]"
+          >
+            Quick Jump · {TEMPLATES.length} Templates &amp; {APPS.length} Apps
+          </label>
+          <div className="relative">
+            <Search className="w-5 h-5 text-[#6E6D68] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              ref={searchInputRef}
+              id="quick-jump-search"
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={handleInputKeyDown}
+              placeholder="Jump to Second Brain, CRM, Project Tracker, Finance..."
+              aria-label="Jump to any template, app, or page"
+              autoComplete="off"
+              className="w-full h-13 pl-12 pr-11 rounded-[12px] bg-[#FAF9F6] border border-[#D3D1CB] text-[16px] text-[#37352F] placeholder:text-[#9B9A97] focus:outline-none focus:border-[#37352F] focus:bg-white transition-colors"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  searchInputRef.current?.focus();
+                }}
+                aria-label="Clear quick jump search"
+                className="w-8 h-8 rounded-[8px] inline-flex items-center justify-center text-[#6E6D68] hover:text-[#37352F] hover:bg-[#EFEFED] absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
         </div>
+
+        {query.trim() ? (
+          <div className="space-y-2">
+            {quickResults.length === 0 ? (
+              <div className="rounded-[12px] border border-[#E9E9E7] bg-[#FAF9F6] p-8 text-center space-y-2">
+                <p className="text-[16px] font-semibold text-[#37352F]">
+                  No match for &ldquo;{query}&rdquo;
+                </p>
+                <p className="text-[14px] text-[#6E6D68]">
+                  Try searching for a category like Finance, School, CRM, or Habits.
+                </p>
+              </div>
+            ) : (
+              <ul
+                role="listbox"
+                aria-label="Quick jump results"
+                className="rounded-[14px] border border-[#E9E9E7] divide-y divide-[#EFEFED] overflow-hidden bg-white"
+              >
+                {quickResults.map((item, idx) => {
+                  const isActive = idx === activeIndex;
+                  return (
+                    <li key={item.id} role="option" aria-selected={isActive}>
+                      <a
+                        href={item.path}
+                        onMouseEnter={() => setActiveIndex(idx)}
+                        onClick={(e) => go(e, item.path)}
+                        className={`px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4 transition-colors ${
+                          isActive ? 'bg-[#F7F6F3]' : 'bg-white hover:bg-[#FAF9F6]'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-[15.5px] font-semibold text-[#37352F] truncate">
+                              {item.label}
+                            </span>
+                            <span className="text-[11px] font-mono uppercase tracking-[0.06em] text-[#6E6D68] shrink-0">
+                              {item.group}
+                            </span>
+                          </div>
+                          <p className="text-[13px] text-[#6E6D68] truncate">
+                            {item.subtitle}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-3 shrink-0">
+                          <span className="text-[13px] font-mono font-medium text-[#37352F] tabular-nums">
+                            {item.meta}
+                          </span>
+                          <ArrowRight
+                            className={`w-4 h-4 transition-transform ${
+                              isActive
+                                ? 'text-[#37352F] translate-x-0.5'
+                                : 'text-[#9B9A97]'
+                            }`}
+                          />
+                        </div>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 sm:gap-10">
+            {NAV_DIRECTORY_GROUPS.map((group) => (
+              <div key={group.title} className="space-y-4">
+                <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.08em] text-[#6E6D68]">
+                  {group.title}
+                </p>
+                <ul className="space-y-3">
+                  {group.links.map((item) => (
+                    <li key={item.path}>
+                      <a
+                        href={item.path}
+                        onClick={(e) => go(e, item.path)}
+                        className="block font-display text-[22px] sm:text-[25px] font-semibold tracking-[-0.02em] leading-[1.2] text-[#37352F] hover:text-[#2383E2] transition-colors"
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Bottom Quick Action + Ctrl M Shortcut Hint */}
+      {/* Bottom Quick Action + Shortcut Hint */}
       <div className="border-t border-[#E9E9E7] py-5 shrink-0">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <a
@@ -371,13 +518,30 @@ export const MenuOverlay: React.FC<{
             <ArrowRight className="w-3.5 h-3.5" />
           </a>
 
-          <div className="flex items-center gap-1.5 text-[12px] text-[#6E6D68]">
-            <kbd className="px-1.5 py-0.5 text-[11px] font-semibold text-[#37352F] bg-[#F7F6F3] border border-[#D3D1CB] border-b-2 rounded-[6px]">
-              Ctrl
-            </kbd>
-            <kbd className="px-1.5 py-0.5 text-[11px] font-semibold text-[#37352F] bg-[#F7F6F3] border border-[#D3D1CB] border-b-2 rounded-[6px]">
-              M
-            </kbd>
+          <div className="flex flex-wrap items-center justify-center gap-3 text-[12px] text-[#6E6D68]">
+            <span className="inline-flex items-center gap-1">
+              <kbd className="px-1.5 py-0.5 text-[11px] font-semibold text-[#37352F] bg-[#F7F6F3] border border-[#D3D1CB] border-b-2 rounded-[6px]">
+                ↑
+              </kbd>
+              <kbd className="px-1.5 py-0.5 text-[11px] font-semibold text-[#37352F] bg-[#F7F6F3] border border-[#D3D1CB] border-b-2 rounded-[6px]">
+                ↓
+              </kbd>
+              <span>navigate</span>
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <kbd className="px-1.5 py-0.5 text-[11px] font-semibold text-[#37352F] bg-[#F7F6F3] border border-[#D3D1CB] border-b-2 rounded-[6px]">
+                Enter
+              </kbd>
+              <span>open</span>
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <kbd className="px-1.5 py-0.5 text-[11px] font-semibold text-[#37352F] bg-[#F7F6F3] border border-[#D3D1CB] border-b-2 rounded-[6px]">
+                Ctrl
+              </kbd>
+              <kbd className="px-1.5 py-0.5 text-[11px] font-semibold text-[#37352F] bg-[#F7F6F3] border border-[#D3D1CB] border-b-2 rounded-[6px]">
+                K
+              </kbd>
+            </span>
           </div>
         </div>
       </div>
@@ -465,12 +629,12 @@ export const Footer: React.FC<{
                 onClick={onOpenMenu}
                 className="inline-flex items-center gap-1.5 text-[12px] text-[#52504A] hover:text-[#37352F] transition-colors cursor-pointer"
               >
-                <span>Quick menu</span>
+                <span>Quick search</span>
                 <kbd className="px-1.5 py-0.5 text-[11px] font-semibold text-[#37352F] bg-[#F7F6F3] border border-[#D3D1CB] rounded-[5px]">
                   Ctrl
                 </kbd>
                 <kbd className="px-1.5 py-0.5 text-[11px] font-semibold text-[#37352F] bg-[#F7F6F3] border border-[#D3D1CB] rounded-[5px]">
-                  M
+                  K
                 </kbd>
               </button>
             ) : (
@@ -512,7 +676,15 @@ export const TemplateCard: React.FC<{
   onNavigate: (path: string) => void;
   onQuickCheckout?: (template: Template) => void;
   isPurchased?: boolean;
-}> = ({ template, onNavigate, isPurchased }) => {
+  ctaLabel?: string;
+  coverHeightClass?: string;
+}> = ({
+  template,
+  onNavigate,
+  isPurchased,
+  ctaLabel = 'See inside',
+  coverHeightClass,
+}) => {
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     onNavigate(`/templates/${template.slug}`);
@@ -531,23 +703,24 @@ export const TemplateCard: React.FC<{
         pro={template.pro}
         illustrationUrl={template.illustrationUrl}
         cardTint={template.cardTint}
+        heightClass={coverHeightClass}
       />
-      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
+      <div className="p-5 flex-1 flex flex-col justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[11.5px] font-medium text-[#6E6D68] truncate tabular-nums">
+            <p className="text-[12px] font-mono font-medium text-[#6E6D68] truncate tabular-nums">
               {template.category} · {template.databaseCount} DBs · {template.viewsCount} views
             </p>
             {isPurchased && (
-              <span className="text-[11px] font-semibold text-[#0F7B6C] shrink-0">
+              <span className="text-[11.5px] font-semibold text-[#0F7B6C] shrink-0">
                 Owned
               </span>
             )}
           </div>
-          <h3 className="text-[16.5px] font-semibold leading-[1.3] tracking-[-0.015em] text-[#37352F] truncate group-hover:text-[#1F1E1B]">
+          <h3 className="text-[18px] font-bold leading-[1.28] tracking-[-0.02em] text-[#37352F] truncate group-hover:text-[#1F1E1B]">
             {template.name}
           </h3>
-          <p className="text-[13px] leading-[1.45] text-[#52504A] line-clamp-2">
+          <p className="text-[14px] leading-[1.52] text-[#52504A] line-clamp-2">
             {template.summary}
           </p>
         </div>
@@ -555,11 +728,11 @@ export const TemplateCard: React.FC<{
         <div className="mt-auto space-y-3">
           <div
             data-testid={`template-quick-win-${template.slug}`}
-            className="flex items-start gap-2 pt-2.5 border-t border-[#F1F1EF] text-[12.5px] leading-[1.45]"
+            className="flex items-start gap-2 pt-3 border-t border-[#F1F1EF] text-[13px] leading-[1.48]"
           >
             <span
               aria-hidden="true"
-              className="mt-[1px] font-mono text-[11.5px] font-semibold text-[#0F7B6C] shrink-0 select-none"
+              className="mt-[1px] font-mono text-[12px] font-semibold text-[#0F7B6C] shrink-0 select-none"
             >
               →
             </span>
@@ -569,23 +742,23 @@ export const TemplateCard: React.FC<{
             </p>
           </div>
 
-          <div className="flex items-center justify-between pt-2.5 border-t border-[#F1F1EF]">
-            <div className="flex items-center gap-1.5 tabular-nums text-[14.5px] font-semibold leading-none">
+          <div className="flex items-center justify-between pt-3 border-t border-[#F1F1EF]">
+            <div className="flex items-center gap-1.5 tabular-nums text-[15.5px] font-bold leading-none">
               {template.compareAt !== undefined && (
-                <span className="text-[#9B9A97] line-through">
+                <span className="text-[#9B9A97] font-medium line-through">
                   {formatPrice(template.compareAt)}
                 </span>
               )}
               <span className="text-[#37352F]">{formatPrice(template.price)}</span>
               {template.pro && (
-                <span className="ml-1 text-[10.5px] font-mono font-semibold uppercase tracking-[0.06em] text-[#2383E2]">
-                  · PRO
+                <span className="ml-1 text-[11px] font-mono font-semibold tracking-[0.04em] text-[#2383E2]">
+                  · Pro
                 </span>
               )}
             </div>
 
-            <span className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#52504A] group-hover:text-[#37352F] transition-colors">
-              <span>See inside</span>
+            <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#52504A] group-hover:text-[#37352F] transition-colors">
+              <span>{ctaLabel}</span>
               <ArrowRight className="w-3.5 h-3.5 btn-arrow-slide" />
             </span>
           </div>
@@ -630,16 +803,16 @@ export const AppCard: React.FC<{
 
       <div className="space-y-1 pt-0.5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-[16.5px] font-semibold leading-[1.35] tracking-[-0.015em] text-[#37352F]">
+          <h3 className="text-[17.5px] font-bold leading-[1.3] tracking-[-0.018em] text-[#37352F]">
             {app.name}
           </h3>
           {showPrice && (
-            <span className="text-[11px] font-mono text-[#6E6D68]">
+            <span className="text-[12px] font-mono text-[#6E6D68]">
               {app.priceLabel}
             </span>
           )}
         </div>
-        <p className="text-[13.5px] text-[#52504A] leading-[1.5]">
+        <p className="text-[14px] text-[#52504A] leading-[1.52]">
           {app.tagline}
         </p>
       </div>
@@ -658,7 +831,7 @@ export const FaqAccordion: React.FC = () => {
       <div className="space-y-3 mb-10">
         <h2
           id="faq-heading"
-          className="text-[clamp(26px,3.2vw,36px)] font-semibold tracking-[-0.025em] leading-[1.15] text-[#37352F]"
+          className="font-display text-[clamp(28px,3.2vw,38px)] font-semibold tracking-[-0.025em] leading-[1.12] text-[#37352F] text-balance"
         >
           Frequently asked questions
         </h2>
@@ -718,19 +891,25 @@ export const FaqAccordion: React.FC = () => {
   );
 };
 
-export const PromoBanner: React.FC = () => {
+export const PromoBanner: React.FC<{ onNavigate?: (path: string) => void }> = ({
+  onNavigate,
+}) => {
   return (
     <div className="w-full bg-[#37352F] text-[#FFFFFF]">
       <a
-        href="https://www.notionsecondbrain.com/"
-        target="_blank"
-        rel="noopener noreferrer"
+        href="/second-brain"
+        onClick={(e) => {
+          if (onNavigate) {
+            e.preventDefault();
+            onNavigate('/second-brain');
+          }
+        }}
         className="group max-w-[1200px] mx-auto px-4 sm:px-6 py-5 flex items-center justify-center gap-2 text-center text-[15px] sm:text-[16px] font-semibold"
       >
         <span className="group-hover:underline underline-offset-4">
-          Second Brain is half off right now ($39 instead of $79) — pay once, own it for life.
+          Second Brain is half off right now ($39 instead of $79). One payment, yours for life.
         </span>
-        <ArrowUpRight className="w-4 h-4 shrink-0 transition-transform duration-180 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        <ArrowRight className="w-4 h-4 shrink-0 transition-transform duration-180 group-hover:translate-x-0.5" />
       </a>
     </div>
   );
@@ -877,17 +1056,17 @@ export const TestimonialsSection: React.FC<{
     >
       {/* Header Row */}
       <div className="mb-10 sm:mb-12">
-        <div className="space-y-2.5 max-w-[580px]">
-          <p className="text-[12px] font-semibold text-[#2383E2] uppercase tracking-[0.07em]">
+        <div className="space-y-2.5 max-w-[600px]">
+          <p className="text-[13.5px] font-semibold text-[#2383E2]">
             Real people · Real hours won back
           </p>
           <h2
             id="testimonials-heading"
-            className="text-[clamp(26px,3.2vw,36px)] font-[620] tracking-[-0.025em] leading-[1.15] text-[#37352F] text-balance"
+            className="font-display text-[clamp(28px,3.2vw,38px)] font-semibold tracking-[-0.025em] leading-[1.12] text-[#37352F] text-balance"
           >
             Still open six months later.
           </h2>
-          <p className="text-[15.5px] text-[#52504A] leading-[1.55]">
+          <p className="text-[16px] text-[#52504A] leading-[1.58]">
             Most templates look good on Sunday and get abandoned by Tuesday. Here is what stayed.
           </p>
         </div>
@@ -918,7 +1097,7 @@ export const TestimonialsSection: React.FC<{
               </div>
 
               {/* Quiet Unboxed Outcome & System Metadata */}
-              <div className="flex flex-col gap-1 text-[12px] text-[#52504A] border-b border-[#E9E9E7] pb-3.5">
+              <div className="flex flex-col gap-1 text-[12.5px] text-[#52504A] border-b border-[#E9E9E7] pb-3.5">
                 <span className="font-semibold text-[#37352F] tabular-nums">
                   {item.outcomeMetric}
                 </span>
@@ -936,7 +1115,7 @@ export const TestimonialsSection: React.FC<{
               </div>
 
               {/* Editorial Review Quote */}
-              <blockquote className="text-[14.5px] leading-[1.6] text-[#37352F] font-normal">
+              <blockquote className="text-[14.5px] leading-[1.64] text-[#37352F] font-normal">
                 “{item.quote}”
               </blockquote>
             </div>
@@ -949,10 +1128,10 @@ export const TestimonialsSection: React.FC<{
                 author={item.author}
               />
               <div className="min-w-0">
-                <p className="text-[13.5px] font-semibold text-[#37352F] leading-snug truncate">
+                <p className="text-[14px] font-semibold text-[#37352F] leading-snug truncate">
                   {item.author}
                 </p>
-                <p className="text-[12px] text-[#6E6D68] leading-[1.35] truncate">
+                <p className="text-[12.5px] text-[#6E6D68] leading-[1.35] truncate">
                   {item.role} · {item.organization}
                 </p>
               </div>

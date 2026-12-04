@@ -53,20 +53,167 @@ export function isProTemplate(price: number): boolean {
   return price > 0;
 }
 
+export type PriceFilter = 'all' | 'free' | 'pro';
+export type TemplateSortOrder = 'featured' | 'price-asc' | 'price-desc' | 'most-dbs';
+
+export interface QuickJumpItem {
+  id: string;
+  label: string;
+  subtitle: string;
+  path: string;
+  group: 'Template' | 'App' | 'Page';
+  meta: string;
+}
+
+const CORE_QUICK_JUMP_PAGES: QuickJumpItem[] = [
+  { id: 'page-home', label: 'Home', subtitle: 'Resonance Notion storefront', path: '/', group: 'Page', meta: 'Overview' },
+  {
+    id: 'page-templates',
+    label: 'All Templates',
+    subtitle: `Browse all ${TEMPLATES.length} Notion workspaces`,
+    path: '/templates',
+    group: 'Page',
+    meta: `${TEMPLATES.length} items`,
+  },
+  { id: 'page-second-brain', label: 'Second Brain', subtitle: 'Flagship PARA system — half off', path: '/second-brain', group: 'Page', meta: '$39' },
+  { id: 'page-finance', label: 'Finance Tracker', subtitle: 'Subscriptions, budgets & net worth', path: '/finance-tracker', group: 'Page', meta: '$29' },
+  { id: 'page-all-access', label: 'All Access Bundle', subtitle: 'Every Pro Notion template forever', path: '/all-access', group: 'Page', meta: '$99' },
+  { id: 'page-custom', label: 'Custom Notion Builds', subtitle: 'Request a tailored workspace', path: '/#custom-notion-builds', group: 'Page', meta: 'Studio' },
+  { id: 'page-apps', label: 'Apps by Resonance', subtitle: 'Small companion tools for Notion', path: '/apps', group: 'Page', meta: '4 apps' },
+  { id: 'page-blog', label: 'Blog & Guides', subtitle: 'Essays on digital minimalism', path: '/blog', group: 'Page', meta: 'Reading' },
+  { id: 'page-about', label: 'About', subtitle: 'Our studio philosophy', path: '/about', group: 'Page', meta: 'Company' },
+  { id: 'page-updates', label: 'Updates & Changelog', subtitle: 'Recent template releases', path: '/updates', group: 'Page', meta: 'Changelog' },
+];
+
 export function filterTemplates(
   templates: Template[],
   category: Category,
-  searchQuery = ''
+  searchQuery = '',
+  priceFilter: PriceFilter = 'all'
 ): Template[] {
   const normalizedSearch = searchQuery.trim().toLowerCase();
   return templates.filter((item) => {
     const matchesCategory = category === 'All' || item.category === category;
+    const matchesPrice =
+      priceFilter === 'all' ||
+      (priceFilter === 'free' && !item.pro) ||
+      (priceFilter === 'pro' && item.pro);
     const matchesSearch =
       normalizedSearch === '' ||
       item.name.toLowerCase().includes(normalizedSearch) ||
-      item.category.toLowerCase().includes(normalizedSearch);
-    return matchesCategory && matchesSearch;
+      item.category.toLowerCase().includes(normalizedSearch) ||
+      item.summary.toLowerCase().includes(normalizedSearch);
+    return matchesCategory && matchesPrice && matchesSearch;
   });
+}
+
+export function sortTemplates(
+  templates: Template[],
+  sortOrder: TemplateSortOrder = 'featured'
+): Template[] {
+  if (sortOrder === 'featured') return [...templates];
+
+  const sorted = [...templates];
+  if (sortOrder === 'price-asc') {
+    sorted.sort((a, b) => a.price - b.price || b.databaseCount - a.databaseCount);
+  } else if (sortOrder === 'price-desc') {
+    sorted.sort((a, b) => b.price - a.price || b.databaseCount - a.databaseCount);
+  } else if (sortOrder === 'most-dbs') {
+    sorted.sort((a, b) => b.databaseCount - a.databaseCount || b.viewsCount - a.viewsCount);
+  }
+  return sorted;
+}
+
+export function filterAndSortTemplates(
+  templates: Template[],
+  options: {
+    category: Category;
+    searchQuery?: string;
+    priceFilter?: PriceFilter;
+    sortOrder?: TemplateSortOrder;
+  }
+): Template[] {
+  const filtered = filterTemplates(
+    templates,
+    options.category,
+    options.searchQuery ?? '',
+    options.priceFilter ?? 'all'
+  );
+  return sortTemplates(filtered, options.sortOrder ?? 'featured');
+}
+
+export function searchCatalogQuickJump(
+  query: string,
+  templates: Template[] = TEMPLATES,
+  apps: Array<{ slug: string; name: string; tagline: string; priceLabel: string }> = [],
+  limit = 8
+): QuickJumpItem[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+
+  const templateMatches: Array<{ score: number; item: QuickJumpItem }> = [];
+  for (const t of templates) {
+    const nameLower = t.name.toLowerCase();
+    const catLower = t.category.toLowerCase();
+    const sumLower = t.summary.toLowerCase();
+    let score = 0;
+    if (nameLower === q) score = 100;
+    else if (nameLower.startsWith(q)) score = 80;
+    else if (nameLower.includes(q)) score = 60;
+    else if (catLower.includes(q)) score = 35;
+    else if (sumLower.includes(q)) score = 20;
+
+    if (score > 0) {
+      templateMatches.push({
+        score,
+        item: {
+          id: `tpl-${t.slug}`,
+          label: t.name,
+          subtitle: `${t.category} · ${t.databaseCount} DBs`,
+          path: `/templates/${t.slug}`,
+          group: 'Template',
+          meta: t.pro ? formatPrice(t.price) : 'Free',
+        },
+      });
+    }
+  }
+
+  for (const app of apps) {
+    const hay = `${app.name} ${app.tagline}`.toLowerCase();
+    if (hay.includes(q)) {
+      templateMatches.push({
+        score: app.name.toLowerCase().startsWith(q) ? 75 : 45,
+        item: {
+          id: `app-${app.slug}`,
+          label: app.name,
+          subtitle: app.tagline,
+          path: `/apps/${app.slug}`,
+          group: 'App',
+          meta: app.priceLabel,
+        },
+      });
+    }
+  }
+
+  for (const page of CORE_QUICK_JUMP_PAGES) {
+    const hay = `${page.label} ${page.subtitle}`.toLowerCase();
+    if (hay.includes(q)) {
+      templateMatches.push({
+        score: page.label.toLowerCase().startsWith(q) ? 70 : 40,
+        item: page,
+      });
+    }
+  }
+
+  return templateMatches
+    .sort((a, b) => b.score - a.score || a.item.label.localeCompare(b.item.label))
+    .slice(0, limit)
+    .map((entry) => entry.item);
+}
+
+export function formatCardNumberInput(raw: string): string {
+  const digits = raw.replace(/\D/g, '').slice(0, 16);
+  return digits.replace(/(\d{4})(?=\d)/g, '$1 ');
 }
 
 export function getCategoryCounts(templates: Template[] = TEMPLATES): Record<Category, number> {

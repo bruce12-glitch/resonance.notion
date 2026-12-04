@@ -12,7 +12,6 @@ import {
   Lock,
   Plus,
   Search,
-  Sparkles,
   Target,
   TrendingUp,
   Users,
@@ -431,10 +430,10 @@ export const NexusOsWorkspaceTabs: React.FC<NexusOsWorkspaceTabsProps> = ({
               </div>
               <div className="space-y-0.5 min-w-0">
                 <p className="font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[#2383E2]">
-                  NEXUS OS — ENTERPRISE LIFE &amp; WORK INTEGRATED OPERATING SYSTEM
+                  NEXUS OS · WORK &amp; LIFE HOME DESK
                 </p>
                 <p className="text-[13.5px] text-[#37352F] leading-[1.5]">
-                  Core-5 relational spine uniting{' '}
+                  Connects your{' '}
                   <span className="underline decoration-[#9DC3EB] underline-offset-2 font-medium">
                     Goals, Projects, Tasks
                   </span>
@@ -442,30 +441,30 @@ export const NexusOsWorkspaceTabs: React.FC<NexusOsWorkspaceTabsProps> = ({
                   <span className="underline decoration-[#9DC3EB] underline-offset-2 font-medium">
                     Areas, Knowledge, Network, Capital &amp; Habits
                   </span>{' '}
-                  into one coherent telemetry engine.
+                  in one tight Notion workspace.
                 </p>
               </div>
             </div>
 
-            {/* 4 Pastel Notion Telemetry Callouts */}
+            {/* 4 Pastel Notion Summary Callouts */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="rounded-[12px] bg-[#F6F2FA] border border-[#E8DEF3] p-4 space-y-1.5">
                 <p className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.06em] text-[#6940A5]">
                   <Target className="w-3.5 h-3.5" />
-                  <span>SYSTEM INTEGRITY</span>
+                  <span>DATABASE LINKS</span>
                 </p>
                 <p className="text-[16px] font-bold text-[#37352F] tabular-nums">
-                  100% Linked Spine
+                  100% Connected
                 </p>
                 <p className="text-[12.5px] text-[#52504A]">
-                  Zero Orphaned Nodes
+                  Zero Orphaned Pages
                 </p>
               </div>
 
               <div className="rounded-[12px] bg-[#EDF5FC] border border-[#D8E8F8] p-4 space-y-1.5">
                 <p className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.06em] text-[#2383E2]">
                   <Zap className="w-3.5 h-3.5" />
-                  <span>ACTIVE VELOCITY</span>
+                  <span>ACTIVE SPRINTS</span>
                 </p>
                 <p className="text-[16px] font-bold text-[#37352F] tabular-nums">
                   {openTaskCount + 5} Live Sprints
@@ -478,10 +477,10 @@ export const NexusOsWorkspaceTabs: React.FC<NexusOsWorkspaceTabsProps> = ({
               <div className="rounded-[12px] bg-[#EDF6F1] border border-[#D7EBDF] p-4 space-y-1.5">
                 <p className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.06em] text-[#0F7B6C]">
                   <Wallet className="w-3.5 h-3.5" />
-                  <span>CAPITAL BURN</span>
+                  <span>MONTHLY BURN</span>
                 </p>
                 <p className="text-[16px] font-bold text-[#37352F] tabular-nums">
-                  ₹1.24L Mo. Run-rate
+                  ₹1.24L / month
                 </p>
                 <p className="text-[12.5px] text-[#52504A] tabular-nums">
                   {pendingSubscriptionsCount} Subscriptions Due
@@ -490,14 +489,14 @@ export const NexusOsWorkspaceTabs: React.FC<NexusOsWorkspaceTabsProps> = ({
 
               <div className="rounded-[12px] bg-[#FCF2EA] border border-[#F3DFCE] p-4 space-y-1.5">
                 <p className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.06em] text-[#B45309]">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>PARA ARCHITECTURE</span>
+                  <Layers className="w-3.5 h-3.5" />
+                  <span>PARA AREAS</span>
                 </p>
                 <p className="text-[16px] font-bold text-[#37352F] tabular-nums">
                   24 Active Areas
                 </p>
                 <p className="text-[12.5px] text-[#52504A]">
-                  Weekly Hygiene Passed
+                  Weekly Review Done
                 </p>
               </div>
             </div>
@@ -854,7 +853,7 @@ export const NexusOsWorkspaceTabs: React.FC<NexusOsWorkspaceTabsProps> = ({
               <div className="rounded-[10px] bg-[#EDF6F1] border border-[#D7EBDF] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[#0F7B6C]">
                   <TrendingUp className="w-3.5 h-3.5" />
-                  <span>PORTFOLIO PROGRESS RADAR</span>
+                  <span>PORTFOLIO PROGRESS</span>
                 </span>
                 <div className="inline-flex items-center gap-1">
                   {(['All', 'Active', 'Planned', 'Done'] as const).map(
@@ -971,7 +970,7 @@ export const NexusOsWorkspaceTabs: React.FC<NexusOsWorkspaceTabsProps> = ({
                     </p>
                     <p className="text-[11.5px] text-[#52504A]">{area.count}</p>
                     <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.04em]">
-                      {selected ? 'Filtering notes ✓' : 'Hygiene passed'}
+                      {selected ? 'Filtering notes ✓' : 'Up to date'}
                     </p>
                   </button>
                 );

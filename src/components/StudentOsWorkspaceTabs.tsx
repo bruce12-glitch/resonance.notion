@@ -751,15 +751,15 @@ export const StudentOsWorkspaceTabs: React.FC<{
                     <td className="py-2.5 px-4 text-[#6E6D68]">Tue 3:00–5:00 PM, Room 310</td>
                   </tr>
                   <tr>
-                    <td className="py-2.5 px-4 font-semibold text-[#2F2D28]">Prof. Marcus Lee</td>
+                    <td className="py-2.5 px-4 font-semibold text-[#2F2D28]">Prof. R. Subramanian</td>
                     <td className="py-2.5 px-4"><span className="px-2 py-0.5 rounded bg-[#F3EFFB] text-[#7C3AED] text-[11px] font-medium">Professor</span></td>
                     <td className="py-2.5 px-4 text-[#52504A]">Mathematics</td>
                     <td className="py-2.5 px-4 text-[#6E6D68]">Thu 1:00–2:30 PM, Hall 112</td>
                   </tr>
                   <tr>
-                    <td className="py-2.5 px-4 font-semibold text-[#2F2D28]">Priya Nair</td>
+                    <td className="py-2.5 px-4 font-semibold text-[#2F2D28]">Kavita Joshi</td>
                     <td className="py-2.5 px-4"><span className="px-2 py-0.5 rounded bg-[#EDF5EE] text-[#15803D] text-[11px] font-medium">Recruiter / Mentor</span></td>
-                    <td className="py-2.5 px-4 text-[#52504A]">Orbit Labs</td>
+                    <td className="py-2.5 px-4 text-[#52504A]">LedgerBox</td>
                     <td className="py-2.5 px-4 text-[#6E6D68]">SWE Intern referral</td>
                   </tr>
                 </tbody>
