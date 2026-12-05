@@ -28,7 +28,7 @@ jobs:
           node-version: 22
 
       - name: Install dependencies
-        run: npm install
+        run: npm install --legacy-peer-deps
 
       - name: Run unit tests
         run: npx tsx --test src/utils/storeLogic.test.ts src/data/crmTemplateSpec.test.ts src/data/dopamineAndTravelSpec.test.ts src/data/projectTrackerSpec.test.ts
