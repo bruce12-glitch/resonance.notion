@@ -196,7 +196,7 @@ export const NEXUS_OS_SPEC: OsSystemSpec = {
   eyebrow: 'Core-5 Relational Spine · Enterprise Life & Work OS',
   sectionHeadline: 'One Relational Spine. Ten Modules. Fifteen Databases.',
   sectionSubheadline:
-    'Unite Goals, Projects, Tasks, PARA Areas, Knowledge, People, Capital & Habits inside one zero-orphan Notion command center.',
+    'Unite Goals, Projects, Tasks, PARA Areas, Knowledge, People, Capital & Habits inside one connected Notion workspace.',
   overviewPillars: [
     {
       id: 'spine',
@@ -240,7 +240,7 @@ export const NEXUS_OS_SPEC: OsSystemSpec = {
         'Domain shortcuts to People, Goals & Habits, Money, Knowledge, and System Vault',
       ],
       includedViews: [
-        { name: 'Executive Cockpit', layout: 'Board', description: 'Top-level KPIs and domain launchers.' },
+        { name: 'Executive Overview', layout: 'Board', description: 'Top-level KPIs and domain launchers.' },
         { name: 'Mobile Capture View', layout: 'List', description: 'Zero-friction phone capture inbox.' },
       ],
       keyFormulasAndProperties: ['Orphan Node Audit', 'Active Sprint Counter', 'Weekly Hygiene Status'],

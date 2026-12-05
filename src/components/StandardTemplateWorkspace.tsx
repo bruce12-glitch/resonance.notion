@@ -148,7 +148,7 @@ export const StandardTemplateWorkspace: React.FC<
               onChange={(e) => setDraftTitle(e.target.value)}
               placeholder={`Add a test entry to ${template.name}...`}
               aria-label={`Add a test entry to ${template.name}`}
-              className="flex-1 h-10 px-3.5 rounded-[9px] bg-[#FAF9F6] border border-[#E2E1DC] focus:bg-white focus:border-[#2383E2] focus:outline-none text-[13.5px] text-[#37352F] placeholder:text-[#9B9A97] transition-colors"
+              className="w-full sm:flex-1 h-10 px-3.5 rounded-[9px] bg-[#FAF9F6] border border-[#E2E1DC] focus:bg-white focus:border-[#2383E2] focus:outline-none text-[13.5px] text-[#37352F] placeholder:text-[#9B9A97] transition-colors"
             />
             <button
               type="submit"

@@ -5,6 +5,7 @@ import {
   CATEGORY_BLUSH_ASSET,
   TemplateCategory,
 } from '../data/catalog';
+import { withBasePath } from '../utils/assetPath';
 import freelancerMascotCardImg from '../assets/images/freelancer_mascot_card_1794923266919.jpg';
 import studentOsMascotImg from '../assets/images/student_os_mascot_hero_1794933584495.jpg';
 import researcherOsMascotImg from '../assets/images/researcher_os_mascot_hero_1794933583291.jpg';
@@ -86,7 +87,7 @@ export const BlushAssetImage: React.FC<{
       className={`group/asset relative flex items-center justify-center overflow-hidden select-none ${className}`}
     >
       <img
-        src={src}
+        src={withBasePath(src)}
         alt={alt}
         referrerPolicy="no-referrer"
         loading="eager"
@@ -180,13 +181,13 @@ export const TemplateCover: React.FC<{
             : slug === 'researcher-os'
             ? 'Researcher OS lab scholar mascot illustration'
             : slug === 'nexus-os'
-            ? 'Nexus OS Core-5 command center mascot illustration'
+            ? 'Nexus OS Core-5 workspace mascot illustration'
             : slug === 'book-tracker-os'
             ? 'Book Tracker OS reading library mascot illustration'
             : slug === 'creator-os'
             ? 'Creator OS media studio mascot illustration'
             : slug === 'startup-os'
-            ? 'Startup OS founder command mascot illustration'
+            ? 'Startup OS founder workspace mascot illustration'
             : slug === 'project-tracker'
             ? 'Project Tracker Gantt and budget mascot illustration'
             : slug === 'crm-template'

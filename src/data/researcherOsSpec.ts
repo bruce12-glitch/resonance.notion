@@ -12,7 +12,7 @@ export const RESEARCHER_OS_SPEC: OsSystemSpec = {
       id: 'res-hub-modules',
       label: 'Lab Hub + Modules',
       metric: '1 + 12',
-      detail: 'Command Cockpit plus 12 focused research modules.',
+      detail: 'Main Research Hub plus 12 focused research modules.',
     },
     {
       id: 'res-linked-dbs',

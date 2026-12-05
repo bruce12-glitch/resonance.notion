@@ -15,7 +15,9 @@ import {
   formatCardNumberInput,
   formatPrice,
   generateDeliveryPackage,
+  isSafeHttpsUrl,
   PaymentProvider,
+  sanitizeSlugForFilename,
   validateCheckoutInput,
 } from '../utils/storeLogic';
 
@@ -36,9 +38,9 @@ export const CheckoutModal: React.FC<{
 }> = ({ target, activeDelivery, onClose, onCompletePurchase }) => {
   const [provider, setProvider] = useState<PaymentProvider>('stripe');
   const [email, setEmail] = useState('');
-  const [cardNumber, setCardNumber] = useState('4242 4242 4242 4242');
-  const [expiry, setExpiry] = useState('12/28');
-  const [cvc, setCvc] = useState('424');
+  const [cardNumber, setCardNumber] = useState('');
+  const [expiry, setExpiry] = useState('');
+  const [cvc, setCvc] = useState('');
   const [promoCode, setPromoCode] = useState('');
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -48,6 +50,14 @@ export const CheckoutModal: React.FC<{
   const [copiedKey, setCopiedKey] = useState(false);
   const [duplicatedPreview, setDuplicatedPreview] = useState(false);
   const emailInputRef = useRef<HTMLInputElement | null>(null);
+  const submitTimerRef = useRef<number | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+
+  const clearPaymentFields = () => {
+    setCardNumber('');
+    setExpiry('');
+    setCvc('');
+  };
 
   useEffect(() => {
     setDeliveryPkg(activeDelivery);
@@ -55,6 +65,9 @@ export const CheckoutModal: React.FC<{
     setSubmitting(false);
     setCopiedKey(false);
     setDuplicatedPreview(false);
+    setPromoCode('');
+    clearPaymentFields();
+
     if (target && !activeDelivery) {
       const timer = window.setTimeout(() => {
         emailInputRef.current?.focus();
@@ -64,18 +77,40 @@ export const CheckoutModal: React.FC<{
   }, [target, activeDelivery]);
 
   useEffect(() => {
+    return () => {
+      if (submitTimerRef.current !== null) window.clearTimeout(submitTimerRef.current);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!target && !deliveryPkg) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
+        clearPaymentFields();
         onClose();
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [target, deliveryPkg, onClose]);
 
   if (!target && !deliveryPkg) return null;
+
+  const handleClose = () => {
+    if (submitTimerRef.current !== null) {
+      window.clearTimeout(submitTimerRef.current);
+      submitTimerRef.current = null;
+    }
+    clearPaymentFields();
+    onClose();
+  };
 
   const basePrice = target ? target.price : deliveryPkg?.amountPaid || 0;
   const { finalPrice, discountAmount, appliedCode } = calculateDiscountedPrice(
@@ -85,7 +120,7 @@ export const CheckoutModal: React.FC<{
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!target) return;
+    if (!target || submitting) return;
 
     const validation = validateCheckoutInput({
       email,
@@ -105,7 +140,7 @@ export const CheckoutModal: React.FC<{
     setErrors({});
     setSubmitting(true);
 
-    setTimeout(() => {
+    submitTimerRef.current = window.setTimeout(() => {
       const pkg = generateDeliveryPackage({
         itemName: target.name,
         itemSlug: target.slug,
@@ -114,20 +149,23 @@ export const CheckoutModal: React.FC<{
         customerEmail: email,
         whatsInside: target.whatsInside,
       });
+      clearPaymentFields();
       setSubmitting(false);
       setDeliveryPkg(pkg);
       onCompletePurchase(pkg);
+      submitTimerRef.current = null;
     }, 650);
   };
 
   const handleDownloadBlueprint = (pkg: DigitalDeliveryPackage) => {
+    const safeFilenameSlug = sanitizeSlugForFilename(pkg.itemSlug);
     const blob = new Blob([pkg.blueprintMarkdown], {
       type: 'text/markdown;charset=utf-8',
     });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${pkg.itemSlug}-notion-blueprint.md`;
+    a.download = `${safeFilenameSlug}-notion-blueprint.md`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -139,7 +177,11 @@ export const CheckoutModal: React.FC<{
       navigator.clipboard.writeText(key).catch(() => {});
     }
     setCopiedKey(true);
-    setTimeout(() => setCopiedKey(false), 2000);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedKey(false);
+      copyTimerRef.current = null;
+    }, 2000);
   };
 
   return (
@@ -152,7 +194,7 @@ export const CheckoutModal: React.FC<{
           : `Checkout — ${target?.name}`
       }
       className="fixed inset-0 z-[95] bg-[#37352F]/40 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto"
-      onClick={onClose}
+      onClick={handleClose}
     >
       <div
         className="w-full max-w-[540px] rounded-[16px] bg-white border border-[#E9E9E7] shadow-[0_8px_24px_rgba(55,53,47,0.08)] overflow-hidden my-auto"
@@ -172,7 +214,7 @@ export const CheckoutModal: React.FC<{
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             aria-label="Close checkout"
             className="w-8 h-8 rounded-[8px] inline-flex items-center justify-center text-[#52504A] hover:bg-[#E9E9E7] cursor-pointer"
           >
@@ -206,7 +248,7 @@ export const CheckoutModal: React.FC<{
               {[
                 { step: '1. Payment', status: 'Verified' },
                 { step: '2. License Key', status: 'Provisioned' },
-                { step: '3. Notion Link', status: 'Unlocked' },
+                { step: '3. Notion Link', status: 'Ready' },
               ].map((s) => (
                 <div
                   key={s.step}
@@ -272,7 +314,7 @@ export const CheckoutModal: React.FC<{
               </motion.button>
             </div>
 
-            {duplicatedPreview && (
+            {duplicatedPreview && isSafeHttpsUrl(deliveryPkg.notionDuplicateUrl) && (
               <div className="p-4 rounded-[10px] bg-[#F7F6F3] border border-[#E9E9E7] space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-[13px] font-semibold text-[#37352F]">
@@ -285,7 +327,7 @@ export const CheckoutModal: React.FC<{
                 <p className="text-[12px] font-mono text-[#52504A] break-all">
                   {deliveryPkg.notionDuplicateUrl}
                 </p>
-                {deliveryPkg.circleCommunityInviteUrl && (
+                {isSafeHttpsUrl(deliveryPkg.circleCommunityInviteUrl) && (
                   <p className="text-[12px] text-[#52504A] pt-1 border-t border-[#E9E9E7]">
                     Private Circle Community Invite:{' '}
                     <span className="font-mono text-[#37352F]">
@@ -390,6 +432,8 @@ export const CheckoutModal: React.FC<{
                 ref={emailInputRef}
                 id="checkout-email"
                 type="email"
+                autoComplete="email"
+                aria-invalid={Boolean(errors.email)}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
@@ -400,7 +444,7 @@ export const CheckoutModal: React.FC<{
                 }`}
               />
               {errors.email && (
-                <p className="text-[13px] text-[#C43B3B]">{errors.email}</p>
+                <p role="alert" className="text-[13px] text-[#C43B3B]">{errors.email}</p>
               )}
             </div>
 
@@ -444,17 +488,43 @@ export const CheckoutModal: React.FC<{
                 </div>
 
                 <div className="space-y-3 pt-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[12px] text-[#6E6D68]">
+                      Sandbox checkout · Do not enter a real card
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCardNumber('4242 4242 4242 4242');
+                        setExpiry('12/28');
+                        setCvc('424');
+                        setErrors((prev) => ({
+                          ...prev,
+                          cardNumber: undefined,
+                          expiry: undefined,
+                          cvc: undefined,
+                        }));
+                      }}
+                      className="text-[12px] font-medium text-[#2383E2] hover:underline underline-offset-4 cursor-pointer shrink-0"
+                    >
+                      Use test card
+                    </button>
+                  </div>
+
                   <div className="space-y-1.5">
                     <label
                       htmlFor="checkout-card"
                       className="block text-[13px] font-medium text-[#37352F]"
                     >
-                      Card Number ({provider === 'stripe' ? 'Stripe' : 'Lemon Squeezy'})
+                      Test Card Number ({provider === 'stripe' ? 'Stripe' : 'Lemon Squeezy'})
                     </label>
                     <input
                       id="checkout-card"
                       type="text"
                       inputMode="numeric"
+                      autoComplete="off"
+                      maxLength={19}
+                      aria-invalid={Boolean(errors.cardNumber)}
                       value={cardNumber}
                       onChange={(e) => setCardNumber(formatCardNumberInput(e.target.value))}
                       placeholder="4242 4242 4242 4242"
@@ -463,7 +533,7 @@ export const CheckoutModal: React.FC<{
                       }`}
                     />
                     {errors.cardNumber && (
-                      <p className="text-[13px] text-[#C43B3B]">{errors.cardNumber}</p>
+                      <p role="alert" className="text-[13px] text-[#C43B3B]">{errors.cardNumber}</p>
                     )}
                   </div>
 
@@ -478,15 +548,19 @@ export const CheckoutModal: React.FC<{
                       <input
                         id="checkout-expiry"
                         type="text"
+                        inputMode="numeric"
+                        autoComplete="off"
+                        maxLength={5}
+                        aria-invalid={Boolean(errors.expiry)}
                         value={expiry}
                         onChange={(e) => setExpiry(e.target.value)}
                         placeholder="12/28"
-                        className={`w-full h-10 px-3 rounded-[8px] bg-[#F7F6F3] border text-[14px] tabular-nums text-[#37352F] ${
+                        className={`w-full h-10 px-3 rounded-[8px] bg-[#F7F6F3] border text-[14px] tabular-nums text-[#37352F] focus:outline-none focus:bg-white focus:border-[#37352F] ${
                           errors.expiry ? 'border-[#C43B3B]' : 'border-[#D3D1CB]'
                         }`}
                       />
                       {errors.expiry && (
-                        <p className="text-[13px] text-[#C43B3B]">{errors.expiry}</p>
+                        <p role="alert" className="text-[13px] text-[#C43B3B]">{errors.expiry}</p>
                       )}
                     </div>
                     <div className="space-y-1.5">
@@ -498,16 +572,20 @@ export const CheckoutModal: React.FC<{
                       </label>
                       <input
                         id="checkout-cvc"
-                        type="text"
+                        type="password"
+                        inputMode="numeric"
+                        autoComplete="off"
+                        maxLength={4}
+                        aria-invalid={Boolean(errors.cvc)}
                         value={cvc}
-                        onChange={(e) => setCvc(e.target.value)}
+                        onChange={(e) => setCvc(e.target.value.replace(/\D/g, '').slice(0, 4))}
                         placeholder="424"
-                        className={`w-full h-10 px-3 rounded-[8px] bg-[#F7F6F3] border text-[14px] tabular-nums text-[#37352F] ${
+                        className={`w-full h-10 px-3 rounded-[8px] bg-[#F7F6F3] border text-[14px] tabular-nums text-[#37352F] focus:outline-none focus:bg-white focus:border-[#37352F] ${
                           errors.cvc ? 'border-[#C43B3B]' : 'border-[#D3D1CB]'
                         }`}
                       />
                       {errors.cvc && (
-                        <p className="text-[13px] text-[#C43B3B]">{errors.cvc}</p>
+                        <p role="alert" className="text-[13px] text-[#C43B3B]">{errors.cvc}</p>
                       )}
                     </div>
                   </div>

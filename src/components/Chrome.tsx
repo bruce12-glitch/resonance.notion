@@ -23,22 +23,12 @@ import {
   formatPrice,
   searchCatalogQuickJump,
 } from '../utils/storeLogic';
+import { withBasePath } from '../utils/assetPath';
 import {
   AppIconGlyph,
   BlushAssetImage,
   TemplateCover,
 } from './CoversAndIllustrations';
-import hannahLinAvatar from '../assets/images/creator_hannah_lin_1794743242429.jpg';
-import davidMoralesAvatar from '../assets/images/creator_david_morales_1794743241310.jpg';
-import priyaNairAvatar from '../assets/images/creator_priya_nair_1794743242303.jpg';
-import thomasLindAvatar from '../assets/images/creator_thomas_lind_1794743242396.jpg';
-
-const CREATOR_AVATAR_MAP: Record<string, string> = {
-  'rev-1': hannahLinAvatar,
-  'rev-2': davidMoralesAvatar,
-  'rev-3': priyaNairAvatar,
-  'rev-4': thomasLindAvatar,
-};
 
 export const LuminaLogo: React.FC<{ size?: number; className?: string }> = ({
   className = '',
@@ -155,7 +145,7 @@ export const Header: React.FC<NavigationProps> = ({
           scrolled ? 'border-b border-[#E9E9E7]' : 'border-b border-transparent'
         }`}
       >
-        <div className="max-w-[1200px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-8">
+        <div className="max-w-[1200px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4 lg:gap-6">
           {/* Zone 1: Brand Wordmark */}
           <a
             href="/"
@@ -165,10 +155,10 @@ export const Header: React.FC<NavigationProps> = ({
             <LuminaLogo />
           </a>
 
-          {/* Zone 2: Concise Single-Line Navigation Links */}
+          {/* Zone 2: Concise Single-Line Navigation Links (Desktop >= 1024px) */}
           <nav
             aria-label="Primary"
-            className="hidden md:flex items-center gap-7 text-[14.5px] font-medium"
+            className="hidden lg:flex items-center gap-5 xl:gap-7 text-[14.5px] font-medium"
           >
             {[
               { label: 'Templates', path: '/templates' },
@@ -200,8 +190,8 @@ export const Header: React.FC<NavigationProps> = ({
             })}
           </nav>
 
-          {/* Zone 3: Primary Action (+ Downloads when owned) */}
-          <div className="hidden md:flex items-center gap-2.5 shrink-0">
+          {/* Zone 3: Primary Action (+ Downloads when owned, Desktop >= 1024px) */}
+          <div className="hidden lg:flex items-center gap-2.5 shrink-0">
             {purchasesCount > 0 && (
               <motion.button
                 type="button"
@@ -228,20 +218,30 @@ export const Header: React.FC<NavigationProps> = ({
             </motion.a>
           </div>
 
-          {/* Mobile Menu Trigger (<768px) */}
-          <div className="flex md:hidden items-center gap-2">
+          {/* Mobile & Tablet Action Bar (<1024px) */}
+          <div className="flex lg:hidden items-center gap-2 shrink-0">
             {purchasesCount > 0 && (
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.95 }}
                 onClick={onOpenLibrary}
                 aria-label={`My Downloads (${purchasesCount})`}
-                className="h-11 px-3 rounded-[10px] border border-[#E9E9E7] bg-[#F7F6F3] text-[#37352F] text-xs font-semibold inline-flex items-center gap-1.5"
+                className="h-10 px-3 rounded-[10px] border border-[#E9E9E7] bg-[#F7F6F3] text-[#37352F] text-[13px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>{purchasesCount}</span>
+                <span className="hidden sm:inline">Downloads ({purchasesCount})</span>
+                <span className="sm:hidden">{purchasesCount}</span>
               </motion.button>
             )}
+            <motion.a
+              href="/templates"
+              whileTap={{ scale: 0.97 }}
+              onClick={(e) => handleLink(e, '/templates')}
+              className="hidden sm:inline-flex btn-motion-primary h-10 px-4 rounded-[10px] bg-[#37352F] hover:bg-[#2F2D28] text-white text-[13.5px] font-semibold items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+            >
+              <span>Browse Templates</span>
+              <ArrowRight className="w-3.5 h-3.5 btn-arrow-slide" />
+            </motion.a>
             <motion.button
               type="button"
               whileTap={{ scale: 0.94 }}
@@ -923,6 +923,8 @@ export const LibraryModal: React.FC<{
 }> = ({ open, onClose, purchases, onSelectDelivery }) => {
   useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -930,7 +932,10 @@ export const LibraryModal: React.FC<{
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [open, onClose]);
 
   if (!open) return null;
@@ -1011,12 +1016,10 @@ export const LibraryModal: React.FC<{
 };
 
 const CreatorAvatar: React.FC<{
-  id: string;
   src: string;
   author: string;
-}> = ({ id, src, author }) => {
+}> = ({ src, author }) => {
   const [failed, setFailed] = useState(false);
-  const resolvedSrc = CREATOR_AVATAR_MAP[id] || src;
   const initials = author
     .split(' ')
     .map((part) => part[0])
@@ -1032,7 +1035,7 @@ const CreatorAvatar: React.FC<{
         </span>
       ) : (
         <img
-          src={resolvedSrc}
+          src={withBasePath(src)}
           alt={`${author} portrait`}
           referrerPolicy="no-referrer"
           loading="eager"
@@ -1123,7 +1126,6 @@ export const TestimonialsSection: React.FC<{
             {/* Creator Photo & Attribution Footer */}
             <footer className="flex items-center gap-3 pt-2 border-t border-[#E9E9E7]/70">
               <CreatorAvatar
-                id={item.id}
                 src={item.avatarUrl}
                 author={item.author}
               />
@@ -1131,7 +1133,7 @@ export const TestimonialsSection: React.FC<{
                 <p className="text-[14px] font-semibold text-[#37352F] leading-snug truncate">
                   {item.author}
                 </p>
-                <p className="text-[12.5px] text-[#6E6D68] leading-[1.35] truncate">
+                <p className="text-[12px] text-[#6E6D68] leading-[1.4]">
                   {item.role} · {item.organization}
                 </p>
               </div>

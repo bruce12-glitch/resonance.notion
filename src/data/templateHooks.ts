@@ -249,7 +249,7 @@ export const TEMPLATE_HOOKS: Record<string, TemplateHookProfile> = {
       { name: 'Topic & Resource Index', whatItDoes: 'Group insights by subject instead of burying them under old timestamps.' },
       { name: 'Reading & Clipping Inbox', whatItDoes: 'Drop links fast and promote only what earns permanent shelf space.' },
       { name: 'Evergreen Idea Cards', whatItDoes: 'One concrete framework per card ready to drop straight into deliverables.' },
-      { name: 'Pinned Playbooks', whatItDoes: 'Keep high-leverage checklists and SOPs anchored at the top.' },
+      { name: 'Pinned Playbooks', whatItDoes: 'Keep repeat checklists and SOPs anchored at the top.' },
     ],
     samplePreviewRows: [
       { title: 'Pricing Anchor & Tiering Playbook', meta: 'Strategy · Evergreen', status: 'Pinned', done: true },
@@ -666,13 +666,13 @@ export const TEMPLATE_HOOKS: Record<string, TemplateHookProfile> = {
     heroLead:
       'Passive definitions evaporate overnight because your brain never had to retrieve them. Save every word beside the real sentence where you met it and drill hidden-answer toggles.',
     painPoint: 'Looking up the exact same word three times in a month and still blanking on it.',
-    payoff: 'Hidden-answer active recall cards grouped by book, exam, and mastery level.',
+    payoff: 'Hidden-answer active recall cards grouped by book, exam, and recall level.',
     setupTime: '60-sec duplicate',
     buyerSignal: 'Works for writing, GRE/IELTS, and new languages',
     insideItems: [
       { name: 'Word + Context Card', whatItDoes: 'Keep meaning, pronunciation, and the exact book line where it hit.' },
       { name: 'Hidden-Answer Recall', whatItDoes: 'Forces retrieval before revealing the definition so memory locks in.' },
-      { name: 'Mastery Stages', whatItDoes: 'Promote words from New to Drilling to Active Vocabulary.' },
+      { name: 'Recall Stages', whatItDoes: 'Promote words from New to Drilling to Active Vocabulary.' },
       { name: 'Book & Exam Tags', whatItDoes: 'Sort terms by novel, GRE/IELTS prep, or target language.' },
     ],
     samplePreviewRows: [

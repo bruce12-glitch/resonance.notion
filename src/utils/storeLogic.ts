@@ -76,7 +76,7 @@ const CORE_QUICK_JUMP_PAGES: QuickJumpItem[] = [
     meta: `${TEMPLATES.length} items`,
   },
   { id: 'page-second-brain', label: 'Second Brain', subtitle: 'Flagship PARA system — half off', path: '/second-brain', group: 'Page', meta: '$39' },
-  { id: 'page-finance', label: 'Finance Tracker', subtitle: 'Subscriptions, budgets & net worth', path: '/finance-tracker', group: 'Page', meta: '$29' },
+  { id: 'page-finance', label: 'Finance Tracker', subtitle: 'Subscriptions, budgets & net worth', path: '/finance-tracker', group: 'Page', meta: '$39' },
   { id: 'page-all-access', label: 'All Access Bundle', subtitle: 'Every Pro Notion template forever', path: '/all-access', group: 'Page', meta: '$99' },
   { id: 'page-custom', label: 'Custom Notion Builds', subtitle: 'Request a tailored workspace', path: '/#custom-notion-builds', group: 'Page', meta: 'Studio' },
   { id: 'page-apps', label: 'Apps by Resonance', subtitle: 'Small companion tools for Notion', path: '/apps', group: 'Page', meta: '4 apps' },
@@ -347,6 +347,100 @@ function hashSeed(input: string): number {
   return Math.abs(hash >>> 0);
 }
 
+export function serializeSafeJsonLd(data: unknown): string {
+  return JSON.stringify(data)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
+export function isSafeHttpsUrl(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 2048 || /[\u0000-\u001F\u007F]/.test(trimmed)) {
+    return false;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' && parsed.hostname.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+export function sanitizeSlugForFilename(slug: string): string {
+  const cleaned = slug
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/-{2,}/g, '-')
+    .replace(/(^-|-$)/g, '')
+    .slice(0, 64);
+  return cleaned || 'workspace';
+}
+
+export function parseStoredDeliveries(raw: string | null): DigitalDeliveryPackage[] {
+  if (!raw || raw.length > 250_000) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const safePackages: DigitalDeliveryPackage[] = [];
+
+    for (const entry of parsed.slice(0, 100)) {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+      const rec = entry as Record<string, unknown>;
+      const orderId = typeof rec.orderId === 'string' ? rec.orderId.trim().slice(0, 40) : '';
+      const licenseKey = typeof rec.licenseKey === 'string' ? rec.licenseKey.trim().slice(0, 80) : '';
+      const itemName = typeof rec.itemName === 'string' ? rec.itemName.trim().slice(0, 120) : '';
+      const rawSlug = typeof rec.itemSlug === 'string' ? rec.itemSlug : '';
+      const itemSlug = sanitizeSlugForFilename(rawSlug);
+      const provider: PaymentProvider =
+        rec.provider === 'lemonsqueezy' ? 'lemonsqueezy' : 'stripe';
+      const amountPaid =
+        typeof rec.amountPaid === 'number' && Number.isFinite(rec.amountPaid) && rec.amountPaid >= 0
+          ? rec.amountPaid
+          : 0;
+      const customerEmail =
+        typeof rec.customerEmail === 'string' ? rec.customerEmail.trim().slice(0, 254) : '';
+      const purchasedAt =
+        typeof rec.purchasedAt === 'string' ? rec.purchasedAt.trim().slice(0, 32) : '';
+      const notionDuplicateUrl = isSafeHttpsUrl(rec.notionDuplicateUrl)
+        ? rec.notionDuplicateUrl
+        : '';
+      const circleCommunityInviteUrl = isSafeHttpsUrl(rec.circleCommunityInviteUrl)
+        ? rec.circleCommunityInviteUrl
+        : undefined;
+      const blueprintMarkdown =
+        typeof rec.blueprintMarkdown === 'string'
+          ? rec.blueprintMarkdown.slice(0, 20_000)
+          : '';
+
+      if (!orderId || !licenseKey || !itemName || !rawSlug.trim() || !notionDuplicateUrl) {
+        continue;
+      }
+
+      safePackages.push({
+        orderId,
+        licenseKey,
+        itemName,
+        itemSlug,
+        provider,
+        amountPaid,
+        customerEmail,
+        purchasedAt,
+        notionDuplicateUrl,
+        circleCommunityInviteUrl,
+        blueprintMarkdown,
+      });
+    }
+
+    return safePackages;
+  } catch {
+    return [];
+  }
+}
+
 export function generateDeliveryPackage(params: {
   itemName: string;
   itemSlug: string;
@@ -355,14 +449,16 @@ export function generateDeliveryPackage(params: {
   customerEmail: string;
   whatsInside?: string[];
 }): DigitalDeliveryPackage {
-  const seed = hashSeed(`${params.itemSlug}:${params.customerEmail}`);
+  const safeSlug = sanitizeSlugForFilename(params.itemSlug);
+  const safeEmail = params.customerEmail.trim().slice(0, 254);
+  const seed = hashSeed(`${safeSlug}:${safeEmail}`);
   const blockA = seed.toString(36).toUpperCase().padStart(4, '0').slice(0, 4);
   const blockB = ((seed * 31) >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(0, 4);
   const orderNum = (100000 + (seed % 900000)).toString();
 
   const licenseKey = `RESONANCE-${params.price > 0 ? 'PRO' : 'FREE'}-${blockA}-${blockB}`;
   const orderId = `ORD-${orderNum}`;
-  const notionDuplicateUrl = `https://www.notion.so/resonance/${params.itemSlug}-${blockA.toLowerCase()}?duplicate=true`;
+  const notionDuplicateUrl = `https://www.notion.so/resonance/${safeSlug}-${blockA.toLowerCase()}?duplicate=true`;
 
   const insideList = (
     params.whatsInside || [
@@ -377,7 +473,7 @@ export function generateDeliveryPackage(params: {
   const blueprintMarkdown = `# ${params.itemName} — Resonance Notion Setup Guide
 Order ID: ${orderId}
 License Key: ${licenseKey}
-Licensed To: ${params.customerEmail}
+Licensed To: ${safeEmail}
 Amount Paid: $${params.price} USD
 
 ## 1. One-Click Notion Duplication
@@ -402,11 +498,11 @@ ${
     orderId,
     licenseKey,
     itemName: params.itemName,
-    itemSlug: params.itemSlug,
+    itemSlug: safeSlug,
     provider: params.provider,
     amountPaid: params.price,
-    customerEmail: params.customerEmail.trim(),
-    purchasedAt: '2026-11-14',
+    customerEmail: safeEmail,
+    purchasedAt: new Date().toISOString().slice(0, 10),
     notionDuplicateUrl,
     circleCommunityInviteUrl:
       params.price > 0 ? `https://community.resonance.co/invite/${blockB.toLowerCase()}` : undefined,

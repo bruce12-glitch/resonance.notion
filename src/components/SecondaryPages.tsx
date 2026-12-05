@@ -49,13 +49,15 @@ export const FlagshipProductPage: React.FC<{
   kind: 'second-brain' | 'finance-tracker';
   onNavigate: (path: string) => void;
   onOpenCheckout: (target: CheckoutTarget) => void;
-}> = ({ kind, onNavigate, onOpenCheckout }) => {
+  purchasedSlugs: Set<string>;
+}> = ({ kind, onNavigate, onOpenCheckout, purchasedSlugs }) => {
   return (
     <TemplateShowcasePage
+      key={kind}
       slug={kind}
       onNavigate={onNavigate}
       onOpenCheckout={onOpenCheckout}
-      purchasedSlugs={new Set()}
+      purchasedSlugs={purchasedSlugs}
     />
   );
 };
@@ -98,7 +100,7 @@ export const AllAccessPage: React.FC<{
                   compareAt: stats.individualTotal,
                   pro: true,
                   whatsInside: [
-                    `All ${stats.proCount} PRO Notion templates including Second Brain, Finance Tracker, Freelance OS, Student OS, and Researcher OS`,
+                    `All ${stats.proCount} PRO Notion templates including Creator OS, Startup OS, Nexus OS, Second Brain, Finance Tracker, Freelance OS, Student OS, Researcher OS, and Book Tracker OS`,
                     'Instant access to all future PRO releases at no extra cost',
                     'Private Circle community membership & priority support',
                   ],
@@ -596,9 +598,22 @@ export const AuthPage: React.FC<{
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const authTimerRef = React.useRef<number | null>(null);
+
+  useEffect(() => {
+    setErrors({});
+    setSubmitted(false);
+    setPassword('');
+    return () => {
+      if (authTimerRef.current !== null) {
+        window.clearTimeout(authTimerRef.current);
+      }
+    };
+  }, [mode]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     const res = validateAuthForm(email, password, isSignUp);
     if (!res.valid) {
       setErrors(res.errors);
@@ -606,9 +621,11 @@ export const AuthPage: React.FC<{
     }
     setErrors({});
     setLoading(true);
-    setTimeout(() => {
+    setPassword('');
+    authTimerRef.current = window.setTimeout(() => {
       setLoading(false);
       setSubmitted(true);
+      authTimerRef.current = null;
     }, 800);
   };
 
@@ -659,15 +676,17 @@ export const AuthPage: React.FC<{
                 <input
                   id="auth-email"
                   type="email"
+                  autoComplete="email"
+                  aria-invalid={Boolean(errors.email)}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className={`w-full h-10 px-3 rounded-[8px] bg-[#F7F6F3] border text-[14px] text-[#37352F] placeholder:text-[#9B9A97] ${
+                  className={`w-full h-10 px-3 rounded-[8px] bg-[#F7F6F3] border text-[14px] text-[#37352F] placeholder:text-[#9B9A97] focus:outline-none focus:bg-white focus:border-[#37352F] ${
                     errors.email ? 'border-[#C43B3B]' : 'border-[#D3D1CB]'
                   }`}
                 />
                 {errors.email && (
-                  <p className="text-[13px] text-[#C43B3B]">{errors.email}</p>
+                  <p role="alert" className="text-[13px] text-[#C43B3B]">{errors.email}</p>
                 )}
               </div>
 
@@ -681,15 +700,17 @@ export const AuthPage: React.FC<{
                 <input
                   id="auth-password"
                   type="password"
+                  autoComplete={isSignUp ? 'new-password' : 'current-password'}
+                  aria-invalid={Boolean(errors.password)}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className={`w-full h-10 px-3 rounded-[8px] bg-[#F7F6F3] border text-[14px] text-[#37352F] placeholder:text-[#9B9A97] ${
+                  className={`w-full h-10 px-3 rounded-[8px] bg-[#F7F6F3] border text-[14px] text-[#37352F] placeholder:text-[#9B9A97] focus:outline-none focus:bg-white focus:border-[#37352F] ${
                     errors.password ? 'border-[#C43B3B]' : 'border-[#D3D1CB]'
                   }`}
                 />
                 {errors.password && (
-                  <p className="text-[13px] text-[#C43B3B]">{errors.password}</p>
+                  <p role="alert" className="text-[13px] text-[#C43B3B]">{errors.password}</p>
                 )}
               </div>
 

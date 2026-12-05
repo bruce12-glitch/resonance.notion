@@ -415,11 +415,11 @@ export const BookTrackerOsWorkspaceTabs: React.FC<
           <span className="w-5 h-5 rounded-[5px] bg-[#0F7B6C] text-white inline-flex items-center justify-center shrink-0">
             <BookOpen className="w-3 h-3" />
           </span>
-          <span className="font-semibold text-[#37352F] truncate">
+          <span className="font-semibold text-[#37352F] whitespace-nowrap">
             Book Tracker OS
           </span>
-          <span className="text-[#C7C5BE]">/</span>
-          <span className="truncate font-mono text-[11.5px]">
+          <span className="hidden sm:inline text-[#C7C5BE]">/</span>
+          <span className="hidden sm:inline truncate font-mono text-[11.5px]">
             Personal Library Telemetry · {kpis.totalBooks} Books
           </span>
         </div>

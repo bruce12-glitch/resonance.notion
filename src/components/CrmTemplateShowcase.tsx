@@ -453,7 +453,7 @@ export const CrmTemplateShowcase: React.FC<CrmTemplateShowcaseProps> = ({
             <p className="text-[12px] text-[#6E6D68] font-medium">
               ← Return to Resonance Studio Operating System · Dec 2, 2026
             </p>
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-2.5">
               <h3 className="font-display text-[22px] sm:text-[26px] font-bold tracking-[-0.025em] text-[#37352F]">
                 CRM Template
               </h3>

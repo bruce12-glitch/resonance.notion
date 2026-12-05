@@ -459,7 +459,7 @@ export const TemplateShowcasePage: React.FC<{
               <div
                 aria-label="Switch flagship OS"
                 data-testid="flagship-os-switcher"
-                className="flex flex-wrap items-center gap-1 p-1 rounded-[10px] bg-white border border-[#E9E9E7]"
+                className="w-full lg:w-auto flex flex-nowrap lg:flex-wrap items-center gap-1 p-1 rounded-[10px] bg-white border border-[#E9E9E7] overflow-x-auto no-scrollbar"
               >
                 {[
                   { slug: 'creator-os', label: 'Creator OS' },
@@ -492,7 +492,7 @@ export const TemplateShowcasePage: React.FC<{
               <div
                 aria-label="Switch interactive template preview"
                 data-testid="interactive-free-switcher"
-                className="flex flex-wrap items-center gap-1 p-1 rounded-[10px] bg-white border border-[#E9E9E7]"
+                className="w-full sm:w-auto flex flex-nowrap sm:flex-wrap items-center gap-1 p-1 rounded-[10px] bg-white border border-[#E9E9E7] overflow-x-auto no-scrollbar"
               >
                 {[
                   { slug: 'project-tracker', label: 'Project Tracker' },
@@ -521,8 +521,8 @@ export const TemplateShowcasePage: React.FC<{
           </div>
 
           {/* Balanced 2-Column Hero Split (All Templates) */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 lg:gap-14 items-center">
-            <div className="md:col-span-6 space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-8 lg:gap-14 items-center">
+            <div className="md:col-span-6 space-y-4 sm:space-y-5">
               <div
                 data-testid="made-for-notion-badge"
                 className="inline-flex items-center gap-2 text-[13px] font-mono font-medium text-[#52504A]"
@@ -534,7 +534,7 @@ export const TemplateShowcasePage: React.FC<{
                 </span>
               </div>
 
-              <h1 className="font-display text-[clamp(34px,4vw,50px)] font-semibold tracking-[-0.028em] leading-[1.07] text-[#37352F] text-balance">
+              <h1 className="font-display text-[32px] sm:text-[36px] lg:text-[clamp(38px,4vw,50px)] font-semibold tracking-[-0.028em] leading-[1.08] text-[#37352F] text-balance">
                 {hook.heroHeadline}
               </h1>
 
@@ -832,10 +832,10 @@ export const TemplateShowcasePage: React.FC<{
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div className="space-y-1">
-              <p className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#6940A5]">
-                Live Interactive Preview
+              <p className="text-[13.5px] font-semibold text-[#6940A5]">
+                Live interactive preview
               </p>
-              <h2 className="font-display text-[clamp(22px,2.8vw,30px)] font-bold tracking-[-0.025em] text-[#37352F]">
+              <h2 className="font-display text-[clamp(24px,2.8vw,32px)] font-semibold tracking-[-0.024em] text-[#37352F]">
                 Click through Dopamine Menu before you duplicate.
               </h2>
             </div>
@@ -1105,9 +1105,16 @@ export const TemplateShowcasePage: React.FC<{
                 type="button"
                 data-testid="flagship-sticky-buy-cta"
                 onClick={handleOpenBuy}
-                className="h-9 px-4 sm:px-5 rounded-[9px] bg-[#2383E2] hover:bg-[#1B6EC2] text-white text-[13.5px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="h-9 px-3.5 sm:px-5 rounded-[9px] bg-[#2383E2] hover:bg-[#1B6EC2] text-white text-[13px] sm:text-[13.5px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <span>
+                <span className="sm:hidden">
+                  {isOwned
+                    ? 'Open Delivery'
+                    : template.price === 0
+                    ? 'Duplicate Free'
+                    : `Get — ${formatPrice(template.price)}`}
+                </span>
+                <span className="hidden sm:inline">
                   {isOwned
                     ? `Open ${template.name}`
                     : template.price === 0

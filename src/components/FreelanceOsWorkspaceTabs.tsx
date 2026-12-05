@@ -273,7 +273,7 @@ export const FreelanceOsWorkspaceTabs: React.FC<{
       <div
         role="tablist"
         aria-label="Freelancer OS 13 Interactive Sections"
-        className="flex flex-wrap items-center gap-2"
+        className="flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0"
       >
         {FREELANCE_OS_TABS.map((tab, idx) => {
           const isActive = tab.id === activeTab;

@@ -234,7 +234,7 @@ export const CreatorOsWorkspaceTabs: React.FC<{
       <div
         role="tablist"
         aria-label="Creator OS Interactive Sections"
-        className="flex flex-wrap items-center gap-2"
+        className="flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0"
       >
         {CREATOR_OS_TABS.map((tab, idx) => {
           const isActive = tab.id === activeTab;
@@ -314,7 +314,7 @@ export const CreatorOsWorkspaceTabs: React.FC<{
                   key={nav.id}
                   type="button"
                   onClick={() => setActiveTab(nav.id)}
-                  className={`px-3.5 py-2.5 rounded-[8px] border text-left text-[13px] font-medium inline-flex items-center gap-2 transition-colors cursor-pointer ${
+                  className={`px-2.5 sm:px-3.5 py-2.5 rounded-[8px] border text-left text-[12px] sm:text-[13px] font-medium inline-flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer ${
                     selected
                       ? 'bg-[#F4F3F1] border-[#D8D6D0] text-[#37352F] font-semibold'
                       : 'bg-white border-[#EAEAEA] text-[#52504A] hover:bg-[#FAF9F7]'

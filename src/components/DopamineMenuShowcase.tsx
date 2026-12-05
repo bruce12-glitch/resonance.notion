@@ -512,7 +512,9 @@ export const DopamineMenuShowcase: React.FC<DopamineMenuShowcaseProps> = ({
             <div
               key={kpi.pill}
               data-testid={`dopamine-kpi-${kpi.id}`}
-              className="rounded-[12px] bg-[#FAF9F6] border border-[#E9E9E7] px-3 py-3 space-y-1.5"
+              className={`rounded-[12px] bg-[#FAF9F6] border border-[#E9E9E7] px-3 py-3 space-y-1.5 ${
+                kpi.id === 'spend' ? 'col-span-2 sm:col-span-1' : ''
+              }`}
             >
               <p className="text-[11px] font-medium text-[#6E6D68] truncate">
                 {kpi.pill}
@@ -568,9 +570,9 @@ export const DopamineMenuShowcase: React.FC<DopamineMenuShowcaseProps> = ({
       <div className="p-4 sm:p-7">
         {activeTab === 'plate' && (
           <div className="space-y-3">
-            <div className="flex items-center justify-between text-[12px] text-[#6E6D68]">
+            <div className="flex items-center justify-between gap-3 text-[12px] text-[#6E6D68]">
               <span>Today&apos;s Plate · Grouped by Course (click any card to log an order)</span>
-              <span className="font-mono tabular-nums">4 courses</span>
+              <span className="font-mono tabular-nums whitespace-nowrap shrink-0">4 courses</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {PLATE_COLUMNS.map((col) => (

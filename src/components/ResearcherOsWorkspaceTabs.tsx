@@ -160,7 +160,7 @@ export const ResearcherOsWorkspaceTabs: React.FC<{
       <div
         role="tablist"
         aria-label="Researcher OS Interactive Sections"
-        className="flex flex-wrap items-center gap-2"
+        className="flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0"
       >
         {RESEARCHER_OS_TABS.map((tab, idx) => {
           const isActive = tab.id === activeTab;
@@ -197,14 +197,14 @@ export const ResearcherOsWorkspaceTabs: React.FC<{
       >
         {/* Subtle Notion Top Chrome */}
         <div className="px-5 py-3 border-b border-[#F1F1EF] bg-[#FBFBFA] flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#6E6D68]">
-          <div className="flex items-center gap-2 font-medium text-[#37352F]">
-            <span className="inline-flex items-center gap-1 text-[#6E6D68]">
+          <div className="flex items-center gap-2 font-medium text-[#37352F] min-w-0">
+            <span className="inline-flex items-center gap-1 text-[#6E6D68] whitespace-nowrap shrink-0">
               <span>Researcher OS</span>
               <span>/</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 font-semibold text-[#37352F]">
-              {currentMeta.icon}
-              <span>{currentMeta.pageTitle}</span>
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#37352F] min-w-0">
+              <span className="shrink-0">{currentMeta.icon}</span>
+              <span className="truncate">{currentMeta.pageTitle}</span>
             </span>
           </div>
           <div className="flex items-center gap-3">

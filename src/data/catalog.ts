@@ -561,7 +561,7 @@ export const BLOG_POSTS: BlogPost[] = [
       'At the end of week 12, take a 7-day buffer week to review your execution score, celebrate progress, and reset your workspace for the next sprint.',
     ],
     takeaways: [
-      'Choose 1 to 2 high-leverage goals per 12-week cycle.',
+      'Choose 1 to 2 high-impact goals per 12-week cycle.',
       'Track weekly lead actions (e.g., "Write 3 drafts/week") alongside outcomes.',
       'Score your weekly execution percentage every Friday afternoon.',
     ],
@@ -590,11 +590,21 @@ export const BLOG_POSTS: BlogPost[] = [
 
 export const UPDATES_LIST: UpdateEntry[] = [
   {
+    version: '2026.12',
+    date: 'December 2026',
+    title: 'Creator OS, Startup OS & Full 45-Template Catalog',
+    changes: [
+      'Shipped Creator OS (12 databases, 26 views) for content pipelines, sponsor deals, and digital product revenue.',
+      'Shipped Startup OS (13 databases, 28 views) with live burn-rate runway, fundraising pipeline, and quarterly OKRs.',
+      'Unified all 45 templates (22 free, 23 PRO) with interactive live browser previews and matching editorial mascots.',
+    ],
+  },
+  {
     version: '2026.11',
     date: 'November 2026',
     title: 'Second Brain 5.0 & Instant Automated Delivery',
     changes: [
-      'Introduced one-click Notion Workspace Duplicator and instant license provisioning across all 39 templates.',
+      'Introduced one-click Notion Workspace Duplicator and instant license provisioning across the catalog.',
       'Added native Stripe & Lemon Squeezy multi-currency checkout with instant receipt generation.',
       'Refined Second Brain mobile quick-capture view and automated weekly review formulas.',
     ],
@@ -616,7 +626,7 @@ export const UPDATES_LIST: UpdateEntry[] = [
     changes: [
       'Launched SyncTasks with real-time two-way Notion database synchronization.',
       'Released Experiments app for tracking 7-day and 30-day habit hypotheses.',
-      'Added global Ctrl+M navigation command overlay across the storefront.',
+      'Added global Ctrl+K / Ctrl+M navigation command overlay across the storefront.',
     ],
   },
   {
@@ -624,7 +634,7 @@ export const UPDATES_LIST: UpdateEntry[] = [
     date: 'January 2026',
     title: '2026 Template Catalog Refresh',
     changes: [
-      'Updated all 22 free templates and 17 PRO systems for Notion’s latest database layout engine.',
+      'Updated all 22 free templates and PRO operating systems for Notion’s latest database layout engine.',
       'Added Dopamine Menu, Prompts Library, and Running Tracker to the free collection.',
     ],
   },
@@ -639,7 +649,7 @@ export const TESTIMONIALS: Testimonial[] = [
     author: 'Hannah Lin',
     role: 'Product Designer',
     organization: 'Chai Craft Co.',
-    avatarUrl: '/src/assets/images/creator_hannah_lin_1794743242429.jpg',
+    avatarUrl: '/assets/avatars/creator_hannah_lin.jpg',
     templateUsed: 'Second Brain',
     templateSlug: 'second-brain',
     surfaceTint: '#F7F6F3',
@@ -654,7 +664,7 @@ export const TESTIMONIALS: Testimonial[] = [
     author: 'David Morales',
     role: 'Indie Software Engineer',
     organization: 'LedgerBox',
-    avatarUrl: '/src/assets/images/creator_david_morales_1794743241310.jpg',
+    avatarUrl: '/assets/avatars/creator_david_morales.jpg',
     templateUsed: 'Finance Tracker',
     templateSlug: 'finance-tracker',
     surfaceTint: '#F4F7FA',
@@ -669,7 +679,7 @@ export const TESTIMONIALS: Testimonial[] = [
     author: 'Priya Nair',
     role: 'Creative Director',
     organization: 'Studio Nair',
-    avatarUrl: '/src/assets/images/creator_priya_nair_1794743242303.jpg',
+    avatarUrl: '/assets/avatars/creator_priya_nair.jpg',
     templateUsed: 'Freelance OS',
     templateSlug: 'freelance-os',
     surfaceTint: '#F4F8F5',
@@ -684,7 +694,7 @@ export const TESTIMONIALS: Testimonial[] = [
     author: 'Thomas Lind',
     role: 'Operations Consultant',
     organization: 'Deccan Wire',
-    avatarUrl: '/src/assets/images/creator_thomas_lind_1794743242396.jpg',
+    avatarUrl: '/assets/avatars/creator_thomas_lind.jpg',
     templateUsed: '12 Week Year Planner',
     templateSlug: '12-week-year-planner',
     surfaceTint: '#F7F5FA',

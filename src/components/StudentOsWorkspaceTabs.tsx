@@ -45,7 +45,7 @@ export const STUDENT_OS_TABS: StudentTabMeta[] = [
     pageTitle: 'Student OS Pro',
     calloutTitle: 'Student OS Pro',
     calloutBody:
-      'Your academic, career and life command center. Capture fast, plan the week, and review what you have learned.',
+      'Your academic, career, and daily study hub. Capture fast, plan the week, and review what you have learned.',
     icon: <Home className="w-3.5 h-3.5" />,
   },
   {
@@ -175,7 +175,7 @@ export const StudentOsWorkspaceTabs: React.FC<{
       <div
         role="tablist"
         aria-label="Student OS Interactive Sections"
-        className="flex flex-wrap items-center gap-2"
+        className="flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0"
       >
         {STUDENT_OS_TABS.map((tab, idx) => {
           const isActive = tab.id === activeTab;

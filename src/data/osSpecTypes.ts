@@ -170,7 +170,7 @@ export function buildWhatsInsideSummary(spec: OsSystemSpec): string[] {
     `${counts.databasesCount} interconnected databases (${topDbs}, etc.)`,
     `${counts.totalViewsCount}+ pre-built filtered views across tables, Kanban boards, timelines, and calendars`,
     `${counts.templatesCount} one-click page templates (${topTemplates})`,
-    'Works seamlessly on Notion Free plan across desktop, tablet, and mobile',
+    'Runs smoothly on Notion Free plan across desktop, tablet, and mobile',
     'Lifetime template updates + Private Circle community invite',
   ];
 }

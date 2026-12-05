@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
+import { withBasePath } from '../utils/assetPath';
 
 export interface RealScreenshotItem {
   id: string;
@@ -28,6 +29,8 @@ export const RealScreenshotStrip: React.FC<RealScreenshotStripProps> = ({
 
   useEffect(() => {
     if (activeIndex === null) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setActiveIndex(null);
@@ -42,7 +45,10 @@ export const RealScreenshotStrip: React.FC<RealScreenshotStripProps> = ({
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [activeIndex, items.length]);
 
   if (!items.length) return null;
@@ -56,11 +62,11 @@ export const RealScreenshotStrip: React.FC<RealScreenshotStripProps> = ({
         <div className="space-y-1">
           <p
             style={{ color: accentColor }}
-            className="text-[11.5px] font-bold uppercase tracking-[0.08em]"
+            className="text-[13px] font-semibold"
           >
-            Actual Notion Views · Click Any Screen To Zoom
+            Actual Notion views · Click any screen to zoom
           </p>
-          <h3 className="font-display text-[21px] sm:text-[25px] font-bold tracking-[-0.025em] text-[#37352F]">
+          <h3 className="font-display text-[21px] sm:text-[25px] font-semibold tracking-[-0.025em] text-[#37352F]">
             {title}
           </h3>
           {subtitle && (
@@ -91,9 +97,9 @@ export const RealScreenshotStrip: React.FC<RealScreenshotStripProps> = ({
           >
             <div className="relative aspect-[16/10] bg-[#FAF9F6] border-b border-[#E9E9E7] overflow-hidden p-2 flex items-center justify-center">
               <img
-                src={item.src}
+                src={withBasePath(item.src)}
                 alt={`${item.title} — Notion template view`}
-                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-contain rounded-[6px] transition-transform duration-200 group-hover:scale-[1.03]"
               />
               <span className="absolute top-2.5 right-2.5 w-7 h-7 rounded-[7px] bg-white/95 border border-[#E9E9E7] text-[#37352F] inline-flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
@@ -177,7 +183,7 @@ export const RealScreenshotStrip: React.FC<RealScreenshotStripProps> = ({
 
             <div className="p-4 sm:p-6 bg-[#FAF9F6] overflow-auto flex items-center justify-center">
               <img
-                src={activeItem.src}
+                src={withBasePath(activeItem.src)}
                 alt={activeItem.title}
                 className="w-full max-h-[72vh] object-contain rounded-[10px] border border-[#E9E9E7] bg-white"
               />

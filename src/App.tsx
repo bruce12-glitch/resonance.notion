@@ -24,9 +24,12 @@ import {
   DigitalDeliveryPackage,
   filterAndSortTemplates,
   getCategoryCounts,
+  parseStoredDeliveries,
   PriceFilter,
+  serializeSafeJsonLd,
   TemplateSortOrder,
 } from './utils/storeLogic';
+import { stripBasePath, toHistoryUrl } from './utils/assetPath';
 import {
   AppCard,
   FaqAccordion,
@@ -145,7 +148,7 @@ const HOME_FEATURE_SPLITS: Array<{
 ];
 
 function parseLocationState(): { pathname: string; category: Category } {
-  const pathname = window.location.pathname || '/';
+  const pathname = stripBasePath(window.location.pathname || '/');
   const params = new URLSearchParams(window.location.search);
   const rawCat = params.get('category');
   const validCat = CATEGORIES.find((c) => c === rawCat) || 'All';
@@ -167,7 +170,7 @@ export default function App() {
   const [purchases, setPurchases] = useState<DigitalDeliveryPackage[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? JSON.parse(saved) : [];
+      return parseStoredDeliveries(saved);
     } catch {
       return [];
     }
@@ -186,12 +189,12 @@ export default function App() {
   const navigate = useCallback((targetUrl: string) => {
     const [rawPath, hash] = targetUrl.split('#');
     if (hash) {
-      const currentPath = window.location.pathname || '/';
+      const currentPath = stripBasePath(window.location.pathname || '/');
       const canStayHere =
         hash === 'custom-notion-builds' &&
         (currentPath === '/' || currentPath === '/templates');
-      const nextUrl = canStayHere ? `${currentPath}#${hash}` : targetUrl;
-      window.history.pushState({}, '', nextUrl);
+      const nextAppUrl = canStayHere ? `${currentPath}#${hash}` : targetUrl;
+      window.history.pushState({}, '', toHistoryUrl(nextAppUrl));
       if (!canStayHere) {
         setRouteState(parseLocationState());
       }
@@ -204,7 +207,7 @@ export default function App() {
       return;
     }
 
-    window.history.pushState({}, '', rawPath || '/');
+    window.history.pushState({}, '', toHistoryUrl(rawPath || '/'));
     setRouteState(parseLocationState());
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
@@ -214,7 +217,7 @@ export default function App() {
       cat === 'All'
         ? '/templates'
         : `/templates?category=${encodeURIComponent(cat)}`;
-    window.history.pushState({}, '', nextUrl);
+    window.history.pushState({}, '', toHistoryUrl(nextUrl));
     setRouteState({ pathname: '/templates', category: cat });
   }, []);
 
@@ -311,25 +314,32 @@ export default function App() {
     });
   }, []);
 
+  const openCheckoutOrDelivery = useCallback(
+    (target: CheckoutTarget) => {
+      const existing = purchases.find((p) => p.itemSlug === target.slug);
+      if (existing) {
+        setActiveDelivery(existing);
+      } else {
+        setCheckoutTarget(target);
+      }
+    },
+    [purchases]
+  );
+
   const handleOpenTemplateOrCheckout = useCallback(
     (slug: string) => {
       const found = TEMPLATES.find((t) => t.slug === slug);
       if (!found) return;
-      const existing = purchases.find((p) => p.itemSlug === found.slug);
-      if (existing) {
-        setActiveDelivery(existing);
-      } else {
-        setCheckoutTarget({
-          name: found.name,
-          slug: found.slug,
-          price: found.price,
-          compareAt: found.compareAt,
-          pro: found.pro,
-          whatsInside: found.whatsInside,
-        });
-      }
+      openCheckoutOrDelivery({
+        name: found.name,
+        slug: found.slug,
+        price: found.price,
+        compareAt: found.compareAt,
+        pro: found.pro,
+        whatsInside: found.whatsInside,
+      });
     },
-    [purchases]
+    [openCheckoutOrDelivery]
   );
 
   // Featured templates on the homepage (All 6 marquee operating systems)
@@ -378,9 +388,9 @@ export default function App() {
     priceFilter !== 'all' ||
     sortOrder !== 'featured';
 
-  // JSON-LD ItemList of 41 Products for /templates SEO requirement
+  // Escaped JSON-LD ItemList of all catalog products for /templates SEO
   const templatesJsonLd = useMemo(() => {
-    return JSON.stringify({
+    return serializeSafeJsonLd({
       '@context': 'https://schema.org',
       '@type': 'ItemList',
       numberOfItems: TEMPLATES.length,
@@ -401,6 +411,23 @@ export default function App() {
       })),
     });
   }, []);
+
+  const isKnownRoute =
+    routeState.pathname === '/' ||
+    routeState.pathname === '/templates' ||
+    routeState.pathname.startsWith('/templates/') ||
+    routeState.pathname === '/second-brain' ||
+    routeState.pathname === '/finance-tracker' ||
+    routeState.pathname === '/all-access' ||
+    routeState.pathname === '/apps' ||
+    routeState.pathname.startsWith('/apps/') ||
+    routeState.pathname === '/blog' ||
+    routeState.pathname.startsWith('/blog/') ||
+    routeState.pathname === '/about' ||
+    routeState.pathname === '/updates' ||
+    routeState.pathname === '/privacy' ||
+    routeState.pathname === '/sign-in' ||
+    routeState.pathname === '/sign-up';
 
   const { pathname, category } = routeState;
 
@@ -1282,14 +1309,7 @@ export default function App() {
           <TemplateDetailPage
             slug={pathname.replace('/templates/', '')}
             onNavigate={navigate}
-            onOpenCheckout={(target) => {
-              const existing = purchases.find((p) => p.itemSlug === target.slug);
-              if (existing) {
-                setActiveDelivery(existing);
-              } else {
-                setCheckoutTarget(target);
-              }
-            }}
+            onOpenCheckout={openCheckoutOrDelivery}
             purchasedSlugs={purchasedSlugs}
           />
         )}
@@ -1298,7 +1318,8 @@ export default function App() {
           <FlagshipProductPage
             kind="second-brain"
             onNavigate={navigate}
-            onOpenCheckout={(target) => setCheckoutTarget(target)}
+            onOpenCheckout={openCheckoutOrDelivery}
+            purchasedSlugs={purchasedSlugs}
           />
         )}
 
@@ -1306,14 +1327,15 @@ export default function App() {
           <FlagshipProductPage
             kind="finance-tracker"
             onNavigate={navigate}
-            onOpenCheckout={(target) => setCheckoutTarget(target)}
+            onOpenCheckout={openCheckoutOrDelivery}
+            purchasedSlugs={purchasedSlugs}
           />
         )}
 
         {pathname === '/all-access' && (
           <AllAccessPage
             onNavigate={navigate}
-            onOpenCheckout={(target) => setCheckoutTarget(target)}
+            onOpenCheckout={openCheckoutOrDelivery}
             purchasedSlugs={purchasedSlugs}
           />
         )}
@@ -1345,6 +1367,43 @@ export default function App() {
         )}
         {pathname === '/sign-up' && (
           <AuthPage mode="sign-up" onNavigate={navigate} />
+        )}
+
+        {!isKnownRoute && (
+          <section className="py-24 sm:py-32 max-w-[600px] mx-auto px-4 sm:px-6 text-center space-y-6">
+            <p className="text-[13px] font-mono font-semibold text-[#6E6D68]">
+              404 · Page not found
+            </p>
+            <h1 className="font-display text-[clamp(32px,4.5vw,46px)] font-semibold tracking-[-0.028em] leading-[1.08] text-[#37352F]">
+              That workspace doesn&apos;t live here.
+            </h1>
+            <p className="text-[16px] text-[#52504A] leading-[1.6]">
+              The link may have moved or been mistyped. Jump back to the storefront or browse all {TEMPLATES.length} Notion templates.
+            </p>
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+              <a
+                href="/templates"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/templates');
+                }}
+                className="btn-motion-primary h-11 px-6 rounded-[10px] bg-[#37352F] hover:bg-[#2F2D28] text-white text-[14px] font-semibold inline-flex items-center gap-2"
+              >
+                <span>Browse All Templates</span>
+                <ArrowRight className="w-4 h-4 btn-arrow-slide" />
+              </a>
+              <a
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/');
+                }}
+                className="btn-motion-secondary h-11 px-5 rounded-[10px] border border-[#D3D1CB] bg-white hover:bg-[#F7F6F3] text-[#37352F] text-[14px] font-semibold inline-flex items-center"
+              >
+                <span>Return Home</span>
+              </a>
+            </div>
+          </section>
         )}
       </main>
 

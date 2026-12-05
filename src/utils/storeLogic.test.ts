@@ -51,7 +51,11 @@ import {
   getCategoryCounts,
   getProTemplatesTotalValue,
   isProTemplate,
+  isSafeHttpsUrl,
+  parseStoredDeliveries,
+  sanitizeSlugForFilename,
   searchCatalogQuickJump,
+  serializeSafeJsonLd,
   validateAuthForm,
   validateCheckoutInput,
   validateCustomBrief,
@@ -618,3 +622,182 @@ test('searchCatalogQuickJump ranks exact/prefix matches first and formatCardNumb
   assert.equal(formatCardNumberInput('4242-4242-abcd-12349999'), '4242 4242 1234 9999');
   assert.equal(formatCardNumberInput(''), '');
 });
+
+test('security helpers neutralize script breakout, unsafe URLs, path traversal slugs, and tampered localStorage payloads', async () => {
+  // 1. JSON-LD script breakout prevention
+  const malicious = { name: '</script><script>alert(1)</script>&\u2028\u2029' };
+  const safeJson = serializeSafeJsonLd(malicious);
+  assert.equal(safeJson.includes('<'), false);
+  assert.equal(safeJson.includes('>'), false);
+  assert.equal(safeJson.includes('&'), false);
+  assert.deepEqual(JSON.parse(safeJson), malicious);
+
+  // 2. Strict HTTPS URL validation
+  assert.equal(isSafeHttpsUrl('https://www.notion.so/resonance/second-brain?duplicate=true'), true);
+  assert.equal(isSafeHttpsUrl('javascript:alert(1)'), false);
+  assert.equal(isSafeHttpsUrl('data:text/html,<script>alert(1)</script>'), false);
+  assert.equal(isSafeHttpsUrl('http://insecure.example.com'), false);
+  assert.equal(isSafeHttpsUrl('https://example.com/\nheader-inject'), false);
+  assert.equal(isSafeHttpsUrl(null), false);
+
+  // 3. Download filename slug sanitization
+  assert.equal(sanitizeSlugForFilename('../../etc/passwd'), 'etc-passwd');
+  assert.equal(sanitizeSlugForFilename('Creator OS!! / 2026'), 'creator-os-2026');
+  assert.equal(sanitizeSlugForFilename('...///'), 'workspace');
+
+  // 4. Safe localStorage delivery deserialization
+  assert.deepEqual(parseStoredDeliveries('not-json'), []);
+  assert.deepEqual(parseStoredDeliveries('{"not":"an-array"}'), []);
+  const hostilePayload = JSON.stringify([
+    {
+      orderId: 'ORD-100001',
+      licenseKey: 'RESONANCE-PRO-AAAA-BBBB',
+      itemName: 'Evil Entry',
+      itemSlug: '../../evil',
+      provider: 'stripe',
+      amountPaid: 39,
+      customerEmail: 'attacker@example.com',
+      purchasedAt: '2026-12-01',
+      notionDuplicateUrl: 'javascript:alert(1)',
+    },
+    {
+      orderId: 'ORD-100002',
+      licenseKey: 'RESONANCE-PRO-CCCC-DDDD',
+      itemName: 'Second Brain',
+      itemSlug: 'second-brain',
+      provider: 'lemonsqueezy',
+      amountPaid: 39,
+      customerEmail: 'buyer@example.com',
+      purchasedAt: '2026-12-01',
+      notionDuplicateUrl: 'https://www.notion.so/resonance/second-brain?duplicate=true',
+      circleCommunityInviteUrl: 'javascript:void(0)',
+      blueprintMarkdown: '# Guide',
+    },
+  ]);
+  const sanitized = parseStoredDeliveries(hostilePayload);
+  assert.equal(sanitized.length, 1);
+  assert.equal(sanitized[0].itemSlug, 'second-brain');
+  assert.equal(sanitized[0].circleCommunityInviteUrl, undefined);
+
+  // 5. Production-safe asset URLs (no raw /src/assets/ paths in catalog data)
+  const { TESTIMONIALS } = await import('../data/catalog');
+  for (const rev of TESTIMONIALS) {
+    assert.equal(
+      rev.avatarUrl.startsWith('/src/assets/'),
+      false,
+      `Testimonial ${rev.id} must not reference unbundled /src/assets/ path`
+    );
+  }
+  for (const tpl of TEMPLATES) {
+    assert.equal(
+      tpl.illustrationUrl.startsWith('/src/assets/'),
+      false,
+      `Template ${tpl.slug} must not reference unbundled /src/assets/ path`
+    );
+  }
+});
+
+test('all 45 template hooks and 7 Flagship OS specs use concrete human copy with zero AI clichés', () => {
+  const extendedCliches = [
+    /\bcurated\b/i,
+    /\bhigh-leverage\b/i,
+    /\bcommand center\b/i,
+    /\bcockpit\b/i,
+    /\bseamlessly\b/i,
+    /\bmastery\b/i,
+    /\belevate\b/i,
+    /\bunlock your\b/i,
+    /\bsupercharge\b/i,
+    /\bgame[- ]?changer\b/i,
+    /\bdelve\b/i,
+  ];
+
+  // Verify every single one of the 45 templates has complete, unique hook copy
+  const seenCardHooks = new Set<string>();
+  const seenHeadlines = new Set<string>();
+  for (const tpl of TEMPLATES) {
+    const hook = getTemplateHook(tpl.slug);
+    assert.ok(hook.cardHook.length >= 20, `${tpl.slug} cardHook too short`);
+    assert.ok(hook.heroHeadline.length >= 20, `${tpl.slug} heroHeadline too short`);
+    assert.ok(hook.insideItems.length >= 4, `${tpl.slug} should list at least 4 inside items`);
+    assert.ok(hook.samplePreviewRows.length >= 3, `${tpl.slug} should include at least 3 sample rows`);
+    assert.equal(seenCardHooks.has(hook.cardHook), false, `Duplicate cardHook on ${tpl.slug}`);
+    assert.equal(seenHeadlines.has(hook.heroHeadline), false, `Duplicate heroHeadline on ${tpl.slug}`);
+    seenCardHooks.add(hook.cardHook);
+    seenHeadlines.add(hook.heroHeadline);
+
+    const blob = [
+      hook.cardHook,
+      hook.heroHeadline,
+      hook.heroLead,
+      hook.painPoint,
+      hook.payoff,
+      hook.quickWin,
+      ...hook.insideItems.flatMap((i) => [i.name, i.whatItDoes]),
+    ].join(' ');
+
+    for (const pattern of extendedCliches) {
+      assert.equal(
+        pattern.test(blob),
+        false,
+        `Template ${tpl.slug} matched cliché ${pattern}`
+      );
+    }
+  }
+
+  // Verify all 6 Flagship OS specs are free of robotic clichés
+  const allOsSpecs = [
+    STUDENT_OS_SPEC,
+    RESEARCHER_OS_SPEC,
+    NEXUS_OS_SPEC,
+    BOOK_TRACKER_OS_SPEC,
+    CREATOR_OS_SPEC,
+    STARTUP_OS_SPEC,
+  ];
+  for (const spec of allOsSpecs) {
+    const specText = JSON.stringify(spec) + ' ' + buildWhatsInsideSummary(spec).join(' ');
+    for (const pattern of extendedCliches) {
+      assert.equal(
+        pattern.test(specText),
+        false,
+        `OS spec ${spec.slug} matched cliché ${pattern}`
+      );
+    }
+  }
+});
+
+test('assetPath helpers preserve root paths locally and rewrite cleanly for GitHub Pages subpath', async () => {
+  const { normalizeBasePath, withBasePath, stripBasePath, toHistoryUrl } =
+    await import('./assetPath');
+
+  assert.equal(normalizeBasePath('/'), '');
+  assert.equal(normalizeBasePath('/resonance.notion/'), '/resonance.notion');
+
+  // Local root mode
+  assert.equal(withBasePath('/assets/avatars/creator_hannah_lin.jpg', '/'), '/assets/avatars/creator_hannah_lin.jpg');
+  assert.equal(stripBasePath('/templates/creator-os', '/'), '/templates/creator-os');
+  assert.equal(toHistoryUrl('/templates/creator-os', '/'), '/templates/creator-os');
+
+  // GitHub Pages subpath mode
+  assert.equal(
+    withBasePath('/assets/avatars/creator_hannah_lin.jpg', '/resonance.notion/'),
+    '/resonance.notion/assets/avatars/creator_hannah_lin.jpg'
+  );
+  assert.equal(
+    withBasePath('/resonance.notion/assets/foo.png', '/resonance.notion/'),
+    '/resonance.notion/assets/foo.png'
+  );
+  assert.equal(
+    withBasePath('https://example.com/img.png', '/resonance.notion/'),
+    'https://example.com/img.png'
+  );
+  assert.equal(stripBasePath('/resonance.notion/', '/resonance.notion/'), '/');
+  assert.equal(stripBasePath('/resonance.notion/templates/creator-os', '/resonance.notion/'), '/templates/creator-os');
+  assert.equal(toHistoryUrl('/', '/resonance.notion/'), '/resonance.notion/');
+  assert.equal(
+    toHistoryUrl('/templates?category=Business', '/resonance.notion/'),
+    '/resonance.notion/templates?category=Business'
+  );
+});
+
+

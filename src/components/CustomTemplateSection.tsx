@@ -149,6 +149,7 @@ export const CustomTemplateSection: React.FC<{ id?: string }> = ({
             ) : (
               <form
                 onSubmit={handleSubmit}
+                noValidate
                 data-testid="custom-brief-form"
                 className="space-y-5"
               >
@@ -244,6 +245,7 @@ export const CustomTemplateSection: React.FC<{ id?: string }> = ({
                     id="custom-email-input"
                     data-testid="custom-email-input"
                     type="email"
+                    autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@studio.com"
@@ -252,7 +254,7 @@ export const CustomTemplateSection: React.FC<{ id?: string }> = ({
                 </div>
 
                 {error && (
-                  <p className="text-[13px] font-medium text-[#C43B3B]">
+                  <p role="alert" className="text-[13px] font-medium text-[#C43B3B]">
                     {error}
                   </p>
                 )}
